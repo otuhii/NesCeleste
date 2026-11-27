@@ -9,12 +9,89 @@ update_physics:
 
 
 
+read_controller_dash:
+    lda current_frame_controller
+    and #BUTTON_B_MASK
+    beq @done; if button is not pressed we are done
+
+    lda current_frame_controller
+    and #$f0;;we want to check if the dpad was pressed
+    beq @done;if it was not pressed we are done
+
+    jsr calculate_dash_direction
+    @done:
+        rts
+
+calculate_dash_direction:
+@CheckDPadDirections:
+    ; --- Check UP (Bit 3: $08) ---
+    LDA current_frame_controller
+    AND #BUTTON_UP_MASK
+    BEQ @CheckDown       ; Skip if Up is not pressed
+    lda #$fc
+    sta player + PLAYER_VELOCITY_Y        ; Load target variable
+    lda #00000001
+    sta physics_flags ;set the flag to dashing while not idle
+@CheckDown:
+    ; --- Check DOWN (Bit 2: $04) ---
+    LDA current_frame_controller
+    AND #BUTTON_DOWN_MASK
+    BEQ @CheckLeft       ; Skip if Down is not pressed
+    LDA player + PLAYER_VELOCITY_Y
+    CLC
+    ADC #$04            ; Add value for Down (e.g., +2)
+    STA player + PLAYER_VELOCITY_Y
+    lda #00000001
+    sta physics_flags
+
+@CheckLeft:
+    ; --- Check LEFT (Bit 1: $02) ---
+    LDA current_frame_controller
+    AND #BUTTON_LEFT_MASK
+    BEQ @CheckRight      ; Skip if Left is not pressed
+    lda #$fc
+    sta player + PLAYER_VELOCITY_X
+    lda #00000001
+    sta physics_flags
+
+@CheckRight:
+    ; --- Check RIGHT (Bit 0: $01) ---
+    LDA current_frame_controller
+    AND #BUTTON_RIGHT_MASK
+    BEQ @Done        ; Skip if Right is not pressed
+    LDA player + PLAYER_VELOCITY_X
+    CLC
+    ADC #$04            ; Add value for Right (e.g., +10)
+    STA player + PLAYER_VELOCITY_X
+    lda #00000001
+    sta physics_flags
+
+@Done:
+    RTS
+
 update_player_physics:
-    jsr update_player_velocity
+    lda dash_elapsed_frames;beacuse dash has priority ocer everything in physics its what needs to be checked first
+    cmp #$10;check if dash timer has hit the limit
+    bcc @dash_timer_valid;if it is valid
+    lda #$00;if it is not calid anymore put 0 into dash timer
+    sta dash_elapsed_frames
+    lda #%11111110;reset the dash flag so we can dash again
+    sta physics_flags
 
+@dash_timer_valid:
+    lda dash_elapsed_frames;if dash timer is not zero then it is active
+    bne @dash_active
+    jsr update_player_velocity;hapens when dash is not active so we can update velocity based on input
+
+@dash_active:
+    jsr update_player_dash
+    lda dash_elapsed_frames
+    bne @skip_jump;we check if we are dashing with timer and if we are we need to skip jump and gravity
     jsr player_try_jump
-
     jsr player_apply_gravity
+
+@skip_jump:;after we are done with dash and if we need to skip it we continue with normal physics
+    
 
 
     jsr move_player_horizontal
@@ -29,6 +106,51 @@ update_player_physics:
     rts
 
 
+
+update_player_dash:
+    lda dash_elapsed_frames
+    bne @continue_dash; we are in middle of dash
+@try_start:;we are trying to start a dash
+    lda current_frame_controller
+    and #BUTTON_B_MASK
+    beq @done; if button is not pressed we are done
+
+    lda previous_frame_controller
+    and #BUTTON_B_MASK
+    bne @done;if button was pressed in previous frame we are done, we only want to start dash on first frame of button press
+
+    lda #$01
+    sta dash_elapsed_frames;westart the dash so we set the timer to 1
+    jsr read_controller_dash
+    lda physics_flags
+    and #%00000001
+    bne @done;if we are dashing while not idle then we dont apply the dash based on facing direction
+    jmp @apply_dash
+
+@continue_dash:
+    inc dash_elapsed_frames
+
+@apply_dash:;we need to check which direction we are facing and dash in that direction
+    lda physics_flags
+    and #%00000001
+    bne @done
+    lda player + PLAYER_FLAGS
+    and #%00000001
+    bne @left_dash
+
+    lda #$04
+    jmp @store_dash_velocity
+
+@left_dash:;there is only one other direction now so we can just assume it is left if it is not right
+    lda #$fc; -4 in twos complement
+
+@store_dash_velocity:;then we put it in player velocity x so it will be calculated later in code
+    sta player + PLAYER_VELOCITY_X
+    lda #$00;we need to reset y velocity to 0 so we dont fall while dashing
+    sta player + PLAYER_VELOCITY_Y
+    rts
+@done:
+    rts
 
 update_player_velocity:
     lda current_frame_controller

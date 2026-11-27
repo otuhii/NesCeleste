@@ -24,6 +24,10 @@ game_info:
     .res 2
 
 ;SOME GENERAL STUFF
+dash_elapsed_frames:;to calculate the time for the dash
+    .res 1
+physics_flags:
+    .res 1
 new_frame_starts:
     .res 1
 player: 

@@ -25,6 +25,7 @@ initialize_player:
     sta player + PLAYER_VELOCITY_Y
     sta player + PLAYER_FLAGS
     sta player + PLAYER_ANIM_TIMER
+    sta dash_elapsed_frames; reseting the dash timer 
 
 
     ;setting up aabb values
