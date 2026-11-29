@@ -269,10 +269,13 @@ check_solid_tiles_in_row:
         ldy collision_tile_y
         ;x = tile xpos
         ;y = tile ypos
-        jsr get_collision_tile_type
+        jsr check_collision_tile
 
         cmp #TILE_SOLID
         beq @solid
+
+        cmp #TILE_DEATH_HIT
+        beq @dead
 
         ;if we reached last tile and still no collision just return no collision
         cpx collision_end_tile_x
@@ -283,6 +286,9 @@ check_solid_tiles_in_row:
 
     @solid:
         lda #TILE_SOLID 
+        rts
+    @dead:
+        jsr player_dead
         rts
     @no_collision:
         lda #TILE_EMPTY
@@ -298,10 +304,14 @@ check_solid_tiles_in_column:
         ldx collision_tile_x
         ;x = tile xpos
         ;y = tile ypos
-        jsr get_collision_tile_type
+        
+        jsr check_collision_tile
 
         cmp #TILE_SOLID
         beq @solid
+
+        cmp #TILE_DEATH_HIT
+        beq @dead
 
         cpy collision_end_tile_y
         beq @no_collision
@@ -311,6 +321,186 @@ check_solid_tiles_in_column:
     @solid:
         lda #TILE_SOLID
         rts
+    @dead:
+        jsr player_dead
+        rts
     @no_collision:
         lda #TILE_EMPTY
         rts
+
+
+
+
+;input - 
+; X = tile index X(0;63)
+; Y = tile index Y(0; 29)
+;output -
+; A = TILE_EMPTY
+; A = TILE_SOLID
+; A = TILE_DEATH_HIT
+check_collision_tile:
+    jsr get_collision_tile_type
+
+    cmp #TILE_SOLID
+    beq @done
+
+    cmp #TILE_EMPTY
+    beq @done
+
+    jsr check_spike_contact
+    beq @empty
+
+    lda #TILE_DEATH_HIT
+    rts
+
+    @empty:
+        lda #TILE_EMPTY
+
+    @done:
+        rts
+
+
+
+
+;NAMES SIGNIFY FACING DIRECTION THUS TILE_SPIKE_UP - spikes are facing top 
+
+;function that accounts for spikes having smaller hitbox than full tiles
+;input 
+; A = tile collision type
+; X = tile X (0; 63)
+; Y = tile Y (0; 29)
+
+;output 
+;  a = 1 if player actually touches spikes
+;  a = 0 otherwise
+check_spike_contact:
+    cmp #TILE_SPIKE_UP
+    beq @up
+
+    cmp #TILE_SPIKE_DOWN
+    beq @down
+
+    cmp #TILE_SPIKE_LEFT
+    beq @left
+
+    cmp #TILE_SPIKE_RIGHT
+    beq @right
+
+    jmp @miss
+
+    @up:
+        ;hit if player bottom > tileTop + SPIKE_INSET
+        tya
+        jsr tile_y_to_world_y
+
+        clc
+        adc #SPIKE_INSET
+        sta collision_spike_boundary
+
+        lda player + PLAYER_Y
+        clc
+        adc player + PLAYER_AABB_MAX_Y
+
+        cmp collision_spike_boundary
+        bcc @miss ; if player bottom is smaller than boundary
+        beq @miss ; if position is equal boundary
+        jmp @hit
+    @down:
+        ;hit if player top < tile_bottom - SPIKE_INSET
+        tya
+        jsr tile_y_to_world_y
+        clc
+        adc #(8-SPIKE_INSET)
+        sta collision_spike_boundary
+
+        lda player + PLAYER_Y
+        clc
+        adc player + PLAYER_AABB_MIN_Y
+
+        cmp collision_spike_boundary
+        bcc @miss
+        jmp @hit
+
+    @left:
+        ;hit if player right > tileLeft + SPIKE_INSET
+        stx collision_tile_x
+        jsr tile_x_to_world_x
+
+        clc
+        lda collision_world_x_low
+        adc #SPIKE_INSET
+        sta collision_world_x_low
+
+        lda collision_world_x_high
+        adc #0
+        sta collision_world_x_high
+
+        clc
+        lda player + PLAYER_LOW_X
+        adc player + PLAYER_AABB_MAX_X
+        sta collision_player_edge_low
+
+        lda player + PLAYER_HIGH_X
+        adc #0
+
+        cmp collision_world_x_high
+        bcc @miss ; means that high byte for player is 0 and tile is 1 thus they are in different tables thus imposible to hit => miss
+        bne @hit ;means that high byte for player is bigger than tile high byte(which is not really possible but just a guard)
+
+        ;low byte comparison if high bytes are equal
+        lda collision_player_edge_low
+        cmp collision_world_x_low
+        bcc @miss
+        beq @miss
+
+        jmp @hit
+
+    @right:
+        ;hit if player left < tileRight - SPIKE_INSET
+        stx collision_tile_x
+        jsr tile_x_to_world_x
+
+        clc
+        lda collision_world_x_low
+        adc #(8 - SPIKE_INSET)
+        sta collision_world_x_low
+
+        lda collision_world_x_high
+        adc #0
+        sta collision_world_x_high
+
+
+        clc
+        lda player + PLAYER_LOW_X
+        adc player + PLAYER_AABB_MIN_X
+        sta collision_player_edge_low
+
+        lda player + PLAYER_HIGH_X
+        adc #0
+
+        cmp collision_world_x_high
+        bcc @hit ;same as for left check but reversed
+        bne @miss
+
+        lda collision_player_edge_low
+        cmp collision_world_x_low
+        bcc @hit
+
+
+    @miss:
+        lda #0
+        rts
+    @hit:
+        lda #1
+        rts
+
+
+
+
+;move it to player, for now just here, implementation later
+player_dead:
+    lda player + PLAYER_FLAGS
+    ora #%00000100
+    sta player + PLAYER_FLAGS
+    lda #TILE_DEATH_HIT
+    rts

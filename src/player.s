@@ -46,6 +46,23 @@ initialize_player:
 
 
 
+;temporary
+handle_player_dead:
+    lda game_info + SPAWN_POSITION_X
+    sta player + PLAYER_LOW_X
+    lda game_info + SPAWN_POSITION_Y
+    sta player + PLAYER_Y
+
+    lda #$00
+    sta player + PLAYER_FLAGS
+    sta player + PLAYER_HIGH_X
+    sta scroll + SCROLL_X_COPY
+    sta scroll + SCROLL_Y_COPY
+
+    rts
+
+
+
 update_player:
     jsr update_player_facing
 

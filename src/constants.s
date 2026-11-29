@@ -22,9 +22,9 @@ PLAYER_AABB_MIN_Y       = 13
 PLAYER_AABB_MAX_X       = 14
 PLAYER_AABB_MAX_Y       = 15
 ;0      0       0       0       0       0       0       0
-;                                          grounded   facing dir: 
-;                                           flag      1 - facing left 
-;                                                     0 - facing right
+;                                     dead   grounded   facing dir: 
+;                                     flag     flag        1 - facing left 
+;                                                          0 - facing right
 
 
 STATE_IDLE      = 0
@@ -48,6 +48,8 @@ AABB_MIN_X = 0
 AABB_MIN_Y = 1
 AABB_MAX_X = 2
 AABB_MAX_Y = 3
+
+SPIKE_INSET = 2
 
 
 
@@ -101,7 +103,7 @@ TILE_UNUSED5     = 11
 TILE_UNUSED6     = 12
 TILE_UNUSED7     = 13
 TILE_UNUSED8     = 14
-TILE_UNUSED9     = 15
+TILE_DEATH_HIT   = 15
 
 
 ;;;;;;;;;;;;;;;;;;;;;

@@ -93,6 +93,10 @@ collision_tile_type:
 collision_table: ; depending in which nametables our player is, we will apply some offset to the collision look up
     .res 1
 
+collision_spike_boundary:
+    .res 1
+collision_player_edge_low:
+    .res 1
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 nametable_read_ptr:
@@ -138,14 +142,25 @@ main_loop:
 
     jsr famistudio_update
 
-    jsr read_controller
+    lda player + PLAYER_FLAGS
+    and #%00000100
+    bne @dead
 
-    jsr update_physics
-    
-    jsr update_scroll
 
-    jsr update_player
+    @alive:
+        jsr read_controller
 
+        jsr update_physics
+        
+        jsr update_scroll
+
+        jsr update_player
+
+        jmp @skip
+    @dead:
+        jsr handle_player_dead
+
+@skip:
     jmp main_loop
 
 
