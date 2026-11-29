@@ -51,24 +51,33 @@ void Parser::ImportLevelInfo(
     std::array<Nametable, 2>& nametables
 )
 {
-    const bool collisions_imported{
-        ImportCollisionTables(filepath, nametables)
-    };
+    std::array<Nametable, 2> imported{};
 
-    const bool nametables_imported{
-        ImportNametables(filepath, nametables)
-    };
-
-    if (collisions_imported && nametables_imported)
+    if (!ImportNametables(filepath, imported))
     {
-        std::cout << "Import successful" << std::endl;
+        std::cerr << "faileld to import nametables" << std::endl;
+        return;
+    }
+
+    for (auto& nametable : imported)
+    {
+        nametable.collisionTypes.fill(CollisionType::Empty);
+    }
+
+    auto collisions{imported};
+
+    if (ImportCollisionTables(filepath, collisions))
+    {
+        imported[0].collisionTypes = collisions[0].collisionTypes;
+        imported[1].collisionTypes = collisions[1].collisionTypes;
     }
     else
     {
-        std::cerr << "Import failed" << std::endl;
+        std::cerr << "Collision data is missing or incompatible" << std::endl;
     }
 
-
+    nametables = imported;
+    std::cout << "Level imported successfully" << std::endl;
 }
 
 bool Parser::ExportCollisionTables(
@@ -154,8 +163,22 @@ bool Parser::ImportCollisionTables(
     const std::string& filepath,
     std::array<Nametable, 2>& nametables)
 {
+    int expectedSize{2 * 480};
+
+    std::filesystem::path path{filepath + "collisions.bin"};
+    std::error_code ec; //if file does not exist, file size can throw an exception
+    auto const size{
+        std::filesystem::file_size(path)
+    };
+
+    if (ec || size != expectedSize)
+    {
+        std::cout << "cannot retrieve collision table" << std::endl;
+        return false;
+    }
+
     std::ifstream file{
-        filepath+"collisions.bin",
+        path,
         std::ios::binary
     };
 
@@ -165,32 +188,45 @@ bool Parser::ImportCollisionTables(
         return false;
     }
 
-    std::array<uint8_t, 240> collisions{};
+    std::array<uint8_t, 480> collisions{};
+    constexpr int tiles_per_byte{2};
+    constexpr int bits_per_tile{4};
 
     for (Nametable& nametable : nametables)
     {
         if (!file.read(
             reinterpret_cast<char*>(collisions.data()),
             collisions.size()
-            ))
+        ))
         {
             return false;
         }
 
-        for (int row{}; row < 30; ++row)
+        for (int row{}; row < Nametable::tile_count_y_; ++row)
         {
-            for (int col{}; col < 32; ++col)
+            for (int col{}; col < Nametable::tile_count_x_; ++col)
             {
-                int binary_index{row * 8 + col/4};
+                uint32_t binary_index{
+                    row * (Nametable::tile_count_x_ / tiles_per_byte) +
+                        col / tiles_per_byte
+                };
 
-                //One byte contains 4 tiles:
-                //Bits:   7 6 | 5 4 | 3 2 | 1 0
-                //Tile:    0  |  1  |  2  |  3
+                //One byte contains 2 tiles:
+                //Bits:   7 6  5 4  |  3 2  1 0
+                //Tile:        0    |    1
 
-                int shift{(3 - col % 4) * 2};
+                const int shift{
+                    (tiles_per_byte - 1 - col % tiles_per_byte) *
+                        bits_per_tile
+                };
+
+                const uint8_t collision_type{
+                    static_cast<uint8_t>(
+                        (collisions[binary_index] >> shift) & 0x0f
+                )};
 
                 nametable.collisionTypes[row * 32 + col] =
-                    static_cast<CollisionType>((collisions[binary_index] >> shift) & 0x3);
+                    static_cast<CollisionType>(collision_type);
             }
         }
     }
@@ -209,7 +245,8 @@ bool Parser::ImportNametables(
 
     if (!file)
     {
-        std::cerr << "Cann't open nametable file for importing" << std::endl;
+        std::cerr << "Cannot open nametable file for importing" << std::endl;
+        return false;
     }
 
     for (Nametable& nametable : nametables)
@@ -262,11 +299,11 @@ bool Parser::ImportNametables(
     return true;
 }
 
-std::array<uint8_t, 240> Parser::EncodeCollisionTables(const Nametable &nametable)
+std::array<uint8_t, 480> Parser::EncodeCollisionTables(const Nametable &nametable)
 {
-    std::array<uint8_t, 240> encoded{};
+    std::array<uint8_t, 480> encoded{};
 
-    constexpr int tiles_per_byte{4};
+    constexpr int tiles_per_byte{2};
 
     for (int y{0}; y < Nametable::tile_count_y_; ++y)
     {
@@ -281,7 +318,7 @@ std::array<uint8_t, 240> Parser::EncodeCollisionTables(const Nametable &nametabl
             };
 
             const int shift{
-                (tiles_per_byte - 1 - (x % tiles_per_byte)) * 2
+                (tiles_per_byte - 1 - (x % tiles_per_byte)) * 4
             };
 
             const uint8_t collisionType{
@@ -289,7 +326,7 @@ std::array<uint8_t, 240> Parser::EncodeCollisionTables(const Nametable &nametabl
             };
 
             encoded[byteIndex] |=
-                static_cast<uint8_t>((collisionType & 0x03) << shift);
+                static_cast<uint8_t>((collisionType & 0x0F) << shift);
         }
     }
 

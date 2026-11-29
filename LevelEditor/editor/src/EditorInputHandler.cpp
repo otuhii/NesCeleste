@@ -62,6 +62,12 @@ std::optional<EditorCommand> EditorInputHandler::OnKeyUp(
                 ChangeTool{EditorTool::Eraser}
             };
         }
+        case SDLK_g:
+        {
+            return EditorCommand{
+                ChangeGridVisibility{!state.showGrid}
+            };
+        }
         default:
             return std::nullopt;
             break;

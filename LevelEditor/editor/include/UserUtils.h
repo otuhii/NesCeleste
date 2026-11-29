@@ -4,6 +4,7 @@
 
 #ifndef LEVELEDITOR_UTILS_H
 #define LEVELEDITOR_UTILS_H
+#include "LevelData.h"
 #include "engine/structs.h"
 
 namespace UserUtils {
@@ -53,8 +54,10 @@ namespace UserUtils {
             static_cast<uint8_t>(nametable.collisionTypes[index])
         };
 
+        uint8_t collision_variant_count{static_cast<uint8_t>(CollisionType::count)};
+
         nametable.collisionTypes[index] =
-            static_cast<CollisionType>((current+1)&0x03);
+            static_cast<CollisionType>((current + 1)%collision_variant_count);
     }
 }
 

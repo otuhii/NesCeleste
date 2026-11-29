@@ -59,7 +59,6 @@ JUMP_VELOCITY = 245
 
 
 
-
 ;constant memory for player in oam
 OAM_PLAYER_POS = 0
 
@@ -87,10 +86,22 @@ SCROLL_THRESHOLD = 128
 ;;;;; will be storing environment map per nametable tile
 ; on collisions for environment we just check the index input of that tile to find out 
 ;                       if it is a solid or we die(spikes) or we just can continue moving
-TILE_EMPTY   = %00
-TILE_SOLID   = %01
-TILE_SPIKES  = %10
-TILE_NOSTATENOW = %11 ;not supported
+TILE_EMPTY       = 0
+TILE_SOLID       = 1
+TILE_SPIKE_UP    = 2
+TILE_SPIKE_DOWN  = 3
+TILE_SPIKE_LEFT  = 4
+TILE_SPIKE_RIGHT = 5
+TILE_UNUSED      = 6
+TILE_UNUSED1     = 7
+TILE_UNUSED2     = 8
+TILE_UNUSED3     = 9
+TILE_UNUSED4     = 10
+TILE_UNUSED5     = 11
+TILE_UNUSED6     = 12
+TILE_UNUSED7     = 13
+TILE_UNUSED8     = 14
+TILE_UNUSED9     = 15
 
 
 ;;;;;;;;;;;;;;;;;;;;;

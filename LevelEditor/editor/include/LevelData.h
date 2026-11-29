@@ -13,8 +13,12 @@ enum class CollisionType : uint8_t
 {
     Empty   = 0,
     Solid   = 1,
-    Spikes  = 2,
-    Special = 3
+    SpikeUp  = 2,
+    SpikeDown = 3,
+    SpikeLeft = 4,
+    SpikeRight = 5,
+    count
+    //can fit 10 more but for now other ids are unused
 };
 
 struct Nametable

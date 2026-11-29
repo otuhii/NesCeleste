@@ -100,10 +100,10 @@ run_hair_offsets:
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 collision_table_0:
-    .incbin "visual_data/level_info/collisions.bin", 0, 240
+    .incbin "visual_data/level_info/collisions.bin", 0, 480
 
 collision_table_1:
-    .incbin "visual_data/level_info/collisions.bin", 240, 240
+    .incbin "visual_data/level_info/collisions.bin", 480, 480
 
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
