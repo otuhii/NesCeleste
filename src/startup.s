@@ -194,6 +194,11 @@ ldy #>music_data_ch1
 lda #1                         ; 1 = NTSC
 jsr famistudio_init
 
+; Initialize sfx
+ldx #<game_sfx
+ldy #>game_sfx
+jsr famistudio_sfx_init
+
 lda #0                         ; song index
 jsr famistudio_music_play
 ; setting up sprite range

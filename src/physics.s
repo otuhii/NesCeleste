@@ -69,7 +69,7 @@ player_try_jump:
     and #%00000010
     beq @done
 
-
+    jsr jump_sfx
     lda #JUMP_VELOCITY
     sta player + PLAYER_VELOCITY_Y
 
