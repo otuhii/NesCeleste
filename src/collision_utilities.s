@@ -57,87 +57,99 @@ tile_y_to_world_y:
 
 ;writes tile type into a based on x and y register
 get_collision_tile_type:
-;one byte contains 4 tiles
+;one byte contains 2 tiles
 ;one row contains 32 tiles
-;one row in collision table occupies 8 bytes
-;thus offset with y is y * 8(which will be change to just 3 shifts to left of y value)
-;and to get x offset we need to x/4 because when index is 0-3 it will be 0 and so on and it fits our representation in bytes
-                                                        ;that first byte is 0-3
+;one row in collision table occupies 16 bytes
+;thus offset with y is y * 16
+;and to get x offset we need to x/2 because when index is 0-1 it will be 0 and so on and it fits our representation in bytes
+                                                        ;that first byte is 0-1
     tya 
     pha  ;preserve original tile y
-    asl
-    asl
-    asl
-    sta collision_byte_index; y * 8
 
-    txa ; x / 4
-    and #%00011111
-    lsr
-    lsr
+    asl
+    asl
+    asl
+    asl ;if our row index is bigger than 15, we would trigger carry bit which means that we need to sample next page of collision table
+        ;so we are storing it so later we will use it to determine which page
+        ;example index y = 20, multiplying by 16 would give us 320
+        ; after shifts we would get 64 in accumulator and carry = 1 thus it means we can sample like this: carry * 256 + accumulator + x value
 
-    clc
-    adc collision_byte_index
-    tay ; we store our y * 8 + int(x / 4) in y register
+    php ; saving our carry value
+    sta collision_byte_index; y * 16
 
 
     txa 
-    and #%00100000
-    bne @table2
+    and #%00011111 ;local tile x (0 31)
+    lsr; x / 2 - two tiles per byte
 
-    @table1:
-        lda collision_table_0, y ; adding our y * 8 + int(x/4) offset to our table so we get byte that includes our desired tile
-        jmp @accessing
-    
-    @table2:
-        lda collision_table_1, y
-    
-    @accessing:
-        sta collision_packed_byte ;byte contains values for 4 tiles
-    
-    ;;;;;;;;;;;;;;;
-    ;;;;decoding;;;
-    ;;;;;;;;;;;;;;;
+    clc
+    adc collision_byte_index
+    tay ; we store our y * 16 + int(x / 2) in y register
 
-    ;;;;;determining tile position within the byte using % division
-    ;      tile%4 == tile & 3 
-    ; https://stackoverflow.com/questions/7876351/why-is-x-3-identical-to-x-mod-4?utm_source=chatgpt.com
+    plp
+    bcs @second_page
 
-    txa ;x contains x position to the thing
-    and #%00000011 ;tileX % 4 - gives us local position in that bit with remainder
-    tay
+    @first_page:
+        txa 
+        and #%00100000
+        bne @first_table1
 
-    lda collision_packed_byte
+        lda collision_table_0, y ; adding our y * 16 + int(x/2) offset to our table so we get byte that includes our desired tile
+        jmp @decode
+        
+        @first_table1:
+            lda collision_table_1, y
+            jmp @decode
 
-    cpy #0
-    beq @tile0
+    @second_page:
+        txa 
+        and #%00100000
+        bne @second_table1
 
-    cpy #1
-    beq @tile1
+        lda collision_table_0+256, y ; adding our y * 16 + int(x/2) offset to our table so we get byte that includes our desired tile
+        jmp @decode
+        
+        @second_table1:
+            lda collision_table_1+256, y
+        
+    @decode:
+        sta collision_packed_byte ;byte contains values for 2 tiles
 
-    cpy #2
-    beq @tile2
+        ;;;;;;;;;;;;;;;
+        ;;;;decoding;;;
+        ;;;;;;;;;;;;;;;
 
-    jmp @tile3
+        ;;;;;determining tile position within the byte using % division
+        ;      tile%2 == tile & 1
+        ; https://stackoverflow.com/questions/7876351/why-is-x-3-identical-to-x-mod-4?utm_source=chatgpt.com
 
-    ;our shifts accumulate based on where our values is
-    ;for 0 6 shifs, for 1 we skip 2 shifts so we shift 4 times and so on
-    @tile0:
-        lsr
-        lsr
-    @tile1:
-        lsr
-        lsr
-    @tile2:
-        lsr
-        lsr
-    @tile3:
-        and #%00000011
+        txa ;x contains x position to the thing
+        and #%00000001 ;tileX % 2 - gives us local position in that bit with remainder
+        tay
 
-        sta collision_tile_type
+        lda collision_packed_byte
 
-        pla
-        tay ;restoring origin y so counter is saved and valid
+        cpy #0
+        beq @tile0
 
-        lda collision_tile_type
-    
-    rts
+        cpy #1
+        beq @tile1
+
+        ;our shifts accumulate based on where our values is
+        ;for 0 6 shifs, for 1 we skip 2 shifts so we shift 4 times and so on
+        @tile0:
+            lsr
+            lsr
+            lsr
+            lsr
+        @tile1:
+            and #%00001111
+
+            sta collision_tile_type
+
+            pla
+            tay ;restoring origin y so counter is saved and valid
+
+            lda collision_tile_type
+        
+        rts
