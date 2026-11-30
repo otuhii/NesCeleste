@@ -3,6 +3,19 @@
 ;;;;;;;;;;;;;;;;;;;;
 
 
+death_orb_circle_pos_x:
+    .byte $00,$03,$06,$09,$0B,$0D,$0F,$10
+    .byte $10,$10,$0F,$0D,$0B,$09,$06,$03
+    .byte $00,$FD,$FA,$F7,$F5,$F3,$F1,$F0
+    .byte $F0,$F0,$F1,$F3,$F5,$F7,$FA,$FD
+
+death_orb_circle_pos_y:
+    .byte $F0,$F0,$F1,$F3,$F5,$F7,$FA,$FD
+    .byte $00,$03,$06,$09,$0B,$0D,$0F,$10
+    .byte $10,$10,$0F,$0D,$0B,$09,$06,$03
+    .byte $00,$FD,$FA,$F7,$F5,$F3,$F1,$F0
+
+
 death_orb_velocity_x:
     .byte 0, 1, 2, 1, 0, $FF, $FE, $FF
 
@@ -16,6 +29,8 @@ spawn_death_orbs:
 
     lda #0
     sta death_orb_animation_timer
+    sta death_orb_age
+    sta death_orb_angle
 
     lda #DEATH_ORB_DURATION
     sta death_orb_timer
@@ -47,7 +62,6 @@ spawn_death_orbs:
         bne @loop
 
     jsr draw_death_orbs
-
     rts
 
 
@@ -83,30 +97,36 @@ draw_death_orbs:
 update_death_orbs:
     lda death_orb_timer
     beq @done
-
     
     jsr update_orb_animation
 
+    inc death_orb_age
 
-    ldx #$0
+    lda death_orb_age
+    cmp #(FRAME_COUNT_MOVE_TO_ORBIT+1)
+    bcs @circle_orbit
 
-    @loop:
-        lda death_orb_x, x
-        clc
-        adc death_orb_velocity_x, x
-        sta death_orb_x, x
+    @move_to_orbit:
+        jsr move_death_orbs_to_orbit
+        jmp @draw
 
-        lda death_orb_y, x
-        clc
-        adc death_orb_velocity_y, x
-        sta death_orb_y, x
+    @circle_orbit:
+        ;rotate every 2 frames
+        lda death_orb_age
+        and #3  ; % 2
+        bne @move_orbs
 
-        inx
-        cpx #DEATH_ORB_COUNT
-        bne @loop
+        inc death_orb_angle
+        lda death_orb_angle
+        and #%00011111
+        sta death_orb_angle
 
+    @move_orbs:
+        jsr move_death_orbs_on_orbit
+
+
+    @draw:
         jsr draw_death_orbs
-
         dec death_orb_timer
 
     @done:
@@ -169,3 +189,58 @@ update_orb_animation:
 
     @done:
         rts
+
+
+move_death_orbs_to_orbit:
+    ldx #0
+    @loop:
+        lda death_orb_x, x
+        clc
+        adc death_orb_velocity_x, x
+        sta death_orb_x, x
+
+        lda death_orb_y, x
+        clc
+        adc death_orb_velocity_y, x
+        sta death_orb_y, x
+
+        inx
+        cpx #DEATH_ORB_COUNT
+        bne @loop
+
+    rts
+
+
+move_death_orbs_on_orbit:
+    ;x will store "logical index" - 0;7
+    ldx #0
+
+    @loop: 
+    ;each orb is positioned 4 positions away from next and previous orb
+    txa
+    asl
+    asl
+    clc
+    adc death_orb_angle
+
+    and #%00011111 ;wrapping around 32 entry lut
+    tay ;y will store "physical index" in bytes
+
+    ;x = origin x + position on the circle x(which is offset)
+    ;so those positions are in like object space
+    lda death_orb_origin_x
+    clc
+    adc death_orb_circle_pos_x, y
+    sta death_orb_x, x
+
+    ;y = origin y + position on the circle y(which is offset)
+    lda death_orb_origin_y
+    clc
+    adc death_orb_circle_pos_y, y
+    sta death_orb_y, x
+
+    inx
+    cpx #DEATH_ORB_COUNT
+    bne @loop
+
+    rts

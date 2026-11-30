@@ -90,13 +90,15 @@ SCROLL_THRESHOLD = 128
 ;;;     DEATH ORBS    ;;;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;
 DEATH_ORB_COUNT = 8
-DEATH_ORB_DURATION = 30
+DEATH_ORB_DURATION = 32
 
 ;8 player(general 4 + 4 hair) occupy 32 oam bytes
 OAM_DEATH_ORB_START = OAM_PLAYER_POS + 32
 DEATH_ORB_TILE = $60
 DEATH_ORB_ANIMATION_FRAME_COUNT = $10
-DEATH_ORB_FRAME_DURATION = 3
+DEATH_ORB_FRAME_DURATION = 4
+FRAME_COUNT_MOVE_TO_ORBIT = 8 ;how many frames we are allowing orbs to move to the orbit
+                                ; > frame_count_move_to_orbit - start iterating over positions on the circle orbit
 
 
 

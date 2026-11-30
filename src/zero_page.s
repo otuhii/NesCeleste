@@ -105,7 +105,11 @@ death_orb_x:
     .res DEATH_ORB_COUNT
 death_orb_y:
     .res DEATH_ORB_COUNT
-death_orb_timer:
+death_orb_timer: ; lifetime_count to 0
+    .res 1
+death_orb_age: ;0 to lifetime_count
+    .res 1
+death_orb_angle:   
     .res 1
 death_orb_origin_x:
     .res 1

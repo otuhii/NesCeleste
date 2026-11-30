@@ -69,8 +69,9 @@ main_loop:
     @dead:
         jsr update_player_dead
 
-@skip:
-    jmp main_loop
+
+    @skip:
+        jmp main_loop
 
 
 
