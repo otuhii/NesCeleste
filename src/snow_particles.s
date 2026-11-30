@@ -1,4 +1,7 @@
 initialize_snow:
+    lda #0
+    sta snow_frame
+
     ldx #$0
 
     @loop:
@@ -66,18 +69,36 @@ update_snow:
         sec
         sbc #SNOW_SMALL_PARTICLE_VELOCITY_X
         sta snow_particle_x, x
-        jmp @next
+        jmp @general
     @big:
         lda snow_particle_x, x
         sec
         sbc #SNOW_BIG_PARTICLE_VELOCITY_X
         sta snow_particle_x, x
+
+    @general:
+        lda snow_frame
+        lsr
+        lsr
+        lsr ;once every 8 frames 
+
+        clc
+        adc snow_particle_phase, x
+        and #%00001111; keep it inside 0;15, if bigger it wraps to 0
+
+        tay
+        lda snow_particle_initial_y, x
+        clc
+        adc snow_wave_y, y
+        sta snow_particle_y, x
+
     @next:
         inx
         cpx #SNOW_PARTICLE_COUNT
         bne @loop
 
     @done:
+        inc snow_frame
         rts
 
 hide_snow:
@@ -94,6 +115,4 @@ hide_snow:
         cpy #(4*SNOW_PARTICLE_COUNT)
         bne @loop
     
-    rts
-
     rts

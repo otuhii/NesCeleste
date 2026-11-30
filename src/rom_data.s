@@ -107,6 +107,13 @@ snow_particle_types:
     .byte SNOW_TYPE_SMALL, SNOW_TYPE_BIG, SNOW_TYPE_BIG, SNOW_TYPE_SMALL, SNOW_TYPE_SMALL
     .byte SNOW_TYPE_BIG, SNOW_TYPE_SMALL, SNOW_TYPE_SMALL, SNOW_TYPE_BIG, SNOW_TYPE_SMALL
 
+snow_wave_y:
+    .byte 0, 1, 1, 2, 3, 3, 2, 1
+    .byte 0, $FF, $FF, $FE, $FD, $FD, $FE, $FF
+
+snow_particle_phase:
+    .byte 0, 3, 7, 10, 1
+    .byte 5, 12, 8, 2, 14
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;;;;;;;       COLLISION DATA          ;;;;;

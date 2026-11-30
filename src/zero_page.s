@@ -129,5 +129,7 @@ snow_particle_x:
     .res SNOW_PARTICLE_COUNT
 snow_particle_y:
     .res SNOW_PARTICLE_COUNT
+snow_frame:
+    .res 1
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;

@@ -1,3 +1,20 @@
+title_snow_frame:
+    lda #SHOW_SNOW
+    beq @done
+
+    jsr update_snow
+    jsr draw_snow
+
+    @wait_vblank: ; not correct but nmis are disabled during title screen sooo...
+        bit $2002
+        bpl @wait_vblank
+
+    lda #OAM_PAGE
+    sta $4014
+
+@done:
+    rts
+
 load_palettes:
     bit $2002 ; reset latch
     lda #$3f  ; load high byte of #$3f00
@@ -42,15 +59,33 @@ title_screen:
     dex ; decreses the amount of times y has to wrap around until the nametable is finished being copied to vram
     bne @name_table_loop ; if the x reaches 0, z=1 bne does not branch
 
+
+;;;;;;;;;;;;;;;;;;;
+;;;     SNOW    ;;;
+;;;;;;;;;;;;;;;;;;;
+lda #SHOW_SNOW ; if this macro is not set, we are not initializing and later drawing the snow
+beq :+
+    jsr initialize_snow
+    jsr draw_snow
+:
+
+
+
+
 bit $2002 ; reset latch
 lda #$00 ; default pos 0
 sta PPUSCROLL ; reset x pos to 0, do this because writing to $2006 and $2007 scrambles up ppu scroll pos
 sta PPUSCROLL ; reset y pos to 0
 lda #%00010000 ; make it so that the tiles are being selected from the second pattern table(bit 4 in ppuctrl)
+                ;bit 3 - tiles for snow are selected from the nametable 0
 sta PPUCTRL 
-lda #%00001010 ; bit 3 of PPUMASK turns on background rendering, so that you can see the title screen, bit 1 makes it so that first 8 pixels from left are shown
+lda #%00011110 ; bit 3 of PPUMASK turns on background rendering, so that you can see the title screen, bit 1 makes it so that first 8 pixels from left are shown
+                ; bit 4 - enable sprite rendering
+                ; bit 2 - enable sprites in leftmost 8 pixels to be drawn
 sta PPUMASK 
 @wait_press:
+    jsr title_snow_frame
+
     lda #1
     sta $4016
     lda #0
@@ -61,6 +96,8 @@ sta PPUMASK
     beq @wait_press ; if A = 00000001, if A not pressed, controller returns #0, so the and fails, and Z=1 so it branches, when A pressed, %00000001 returns, with and Z = 0, so it doesnt branches
 
 @wait_release: ; i don't understand why but for some reason it does not work, maybe just on my laptop, need to check on NES
+    jsr title_snow_frame
+
     lda #1
     sta $4016
     lda #0
