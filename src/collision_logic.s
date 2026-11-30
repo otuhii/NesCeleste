@@ -78,6 +78,13 @@ resolve_horizontal_env_collisions:
 
 
     jsr check_solid_tiles_in_column
+    cmp #TILE_DEATH_HIT
+    
+    bne :+ ;player dead is not available for regular branching because it exceeds -128;127 range
+        jsr player_dead
+        rts
+    :
+
     cmp #TILE_SOLID
     bne @done
 
@@ -112,6 +119,12 @@ resolve_horizontal_env_collisions:
         sta collision_tile_x
        
         jsr check_solid_tiles_in_column
+        cmp #TILE_DEATH_HIT
+        bne :+ ;player dead is not available for regular branching because it exceeds -128;127 range
+            jsr player_dead
+            rts
+        :
+
         cmp #TILE_SOLID
         bne @done
         
@@ -203,6 +216,12 @@ resolve_vertical_env_collisions:
 
 
     jsr check_solid_tiles_in_row
+    cmp #TILE_DEATH_HIT
+    bne :+ ;player dead is not available for regular branching because it exceeds -128;127 range
+        jsr player_dead
+        rts
+    :
+
     cmp #TILE_SOLID
     bne @done
 
@@ -235,6 +254,12 @@ resolve_vertical_env_collisions:
         sta collision_tile_y
 
         jsr check_solid_tiles_in_row
+        cmp #TILE_DEATH_HIT
+        bne :+ ;player dead is not available for regular branching because it exceeds -128;127 range
+            jsr player_dead
+            rts
+        :
+
         cmp #TILE_SOLID
         bne @done
 
@@ -288,7 +313,7 @@ check_solid_tiles_in_row:
         lda #TILE_SOLID 
         rts
     @dead:
-        jsr player_dead
+        lda #TILE_DEATH_HIT
         rts
     @no_collision:
         lda #TILE_EMPTY
@@ -322,7 +347,7 @@ check_solid_tiles_in_column:
         lda #TILE_SOLID
         rts
     @dead:
-        jsr player_dead
+        lda #TILE_DEATH_HIT
         rts
     @no_collision:
         lda #TILE_EMPTY
@@ -493,14 +518,3 @@ check_spike_contact:
     @hit:
         lda #1
         rts
-
-
-
-
-;move it to player, for now just here, implementation later
-player_dead:
-    lda player + PLAYER_FLAGS
-    ora #%00000100
-    sta player + PLAYER_FLAGS
-    lda #TILE_DEATH_HIT
-    rts
