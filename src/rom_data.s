@@ -10,7 +10,7 @@ palette_data:
 
 	.byte $3E, $14, $37, $2C	;sprite palettes
     .byte $0F, $06, $36, $16	
-    .byte $00, $0F, $30, $27	
+    .byte $00, $11, $30, $21	
     .byte $00, $3C, $2C, $1C 	
 
 
