@@ -138,26 +138,6 @@ update_death_orbs:
         rts
 
 
-
-
-
-hide_player_oam:
-    ldy #$0
-    @loop:
-        lda #$ff
-        sta OAM_BUFFER_RAM + OAM_PLAYER_POS, y
-
-        tya
-        clc
-        adc #4
-        tay
-
-        cpy #32
-        bne @loop
-    
-    rts
-
-
 hide_death_orbs_oam:
     ldy #0
     @loop:

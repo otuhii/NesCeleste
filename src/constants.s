@@ -86,9 +86,12 @@ SCROLL_Y_COPY = 1
 SCROLL_THRESHOLD = 128
 
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;;     DEATH ORBS    ;;;;
-;;;;;;;;;;;;;;;;;;;;;;;;;
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;    PARTICLES         ;;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+;;;     DEATH ORBS 
 DEATH_ORB_COUNT = 8
 DEATH_ORB_DURATION = 40
 
@@ -99,6 +102,24 @@ DEATH_ORB_ANIMATION_FRAME_COUNT = $10
 DEATH_ORB_FRAME_DURATION = 4
 FRAME_COUNT_MOVE_TO_ORBIT = 8 ;how many frames we are allowing orbs to move to the orbit
                                 ; > frame_count_move_to_orbit - start iterating over positions on the circle orbit
+
+
+;;;   SNOW PARTICLES
+SNOW_PARTICLE_COUNT = 10
+
+SNOW_SMALL_PARTICLE_VELOCITY_X = 3
+SNOW_BIG_PARTICLE_VELOCITY_X = 1
+
+OAM_SNOW_PARTICLES_START = OAM_DEATH_ORB_START + DEATH_ORB_COUNT * 4
+
+BIG_SNOW_TILE = $70
+SMALL_SNOW_TILE = $71
+
+SNOW_TYPE_SMALL = 0
+SNOW_TYPE_BIG = 1
+
+
+SHOW_SNOW = 1 ; if it is one we show snow on title and level
 
 
 

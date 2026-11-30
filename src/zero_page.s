@@ -101,6 +101,8 @@ ppuctrl_copy:
 ;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;     PARTICLES   ;;;;
 ;;;;;;;;;;;;;;;;;;;;;;;;
+
+;;death
 death_orb_x: 
     .res DEATH_ORB_COUNT
 death_orb_y:
@@ -119,5 +121,13 @@ current_death_orb_tile_index:
     .res 1
 death_orb_animation_timer:
     .res 1
+
+
+
+;;snow
+snow_particle_x:
+    .res SNOW_PARTICLE_COUNT
+snow_particle_y:
+    .res SNOW_PARTICLE_COUNT
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;

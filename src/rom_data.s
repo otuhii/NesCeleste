@@ -11,7 +11,7 @@ palette_data:
 	.byte $3E, $14, $37, $2C	;sprite palettes
     .byte $0F, $06, $36, $16	
     .byte $00, $11, $30, $21	
-    .byte $00, $3C, $2C, $1C 	
+    .byte $30, $30, $30, $30 	
 
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -93,6 +93,19 @@ run_hair_offsets:
     .byte 255, 0
     .byte 255, 254
 
+
+
+snow_particle_initial_x:
+    .byte 12, 55, 90, 134, 178
+    .byte 205, 238, 30, 112, 162
+
+snow_particle_initial_y:
+    .byte 18, 58, 100, 144, 191
+    .byte 216, 35, 173, 85, 210
+
+snow_particle_types:
+    .byte SNOW_TYPE_SMALL, SNOW_TYPE_BIG, SNOW_TYPE_BIG, SNOW_TYPE_SMALL, SNOW_TYPE_SMALL
+    .byte SNOW_TYPE_BIG, SNOW_TYPE_SMALL, SNOW_TYPE_SMALL, SNOW_TYPE_BIG, SNOW_TYPE_SMALL
 
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;

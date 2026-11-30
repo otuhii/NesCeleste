@@ -34,7 +34,7 @@
 
 .segment "CODE"
 
-
+.include "snow_particles.s"
 .include "player.s"
 .include "physics.s"
 .include "input_handling.s"
@@ -44,13 +44,17 @@
 
 main_loop:
     jsr wait_for_frame ; uppdating everything once per frame
-
     jsr famistudio_update
+
+    lda #SHOW_SNOW ; if this macro is not set, we are not initializing and later drawing the snow
+    beq :+
+        jsr update_snow
+        jsr draw_snow
+    :
 
     lda player + PLAYER_FLAGS
     and #%00000100
     bne @dead
-
 
     @alive:
         jsr read_controller
@@ -87,5 +91,7 @@ irq:
 .include "rom_data.s"
 .include "audio_data/song.s"
 
+
+
 .segment "CHARS"
-    .incbin "visual_data/celeste.chr"
+.incbin "visual_data/celeste.chr"

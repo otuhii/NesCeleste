@@ -216,6 +216,13 @@ sta $2006
 
 jsr load_rom_data
 
+
+lda #SHOW_SNOW ; if this macro is not set, we are not initializing and later drawing the snow
+    beq :+
+        jsr initialize_snow
+        jsr draw_snow
+    :
+
 lda #0
 sta PPUSCROLL ; stores x
 sta PPUSCROLL ; stores y

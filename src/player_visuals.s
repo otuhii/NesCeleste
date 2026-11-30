@@ -417,3 +417,22 @@ update_player_hair_oam_positions:
     sta OAM_BUFFER_RAM + OAM_PLAYER_POS + 28
 
     rts
+
+
+
+
+hide_player_oam:
+    ldy #$0
+    @loop:
+        lda #$ff
+        sta OAM_BUFFER_RAM + OAM_PLAYER_POS, y
+
+        tya
+        clc
+        adc #4
+        tay
+
+        cpy #32
+        bne @loop
+    
+    rts

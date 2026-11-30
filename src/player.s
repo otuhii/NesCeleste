@@ -1,6 +1,6 @@
 .include "player_visuals.s"
 .include "player_states.s"
-.include "particles.s"
+.include "death_particles.s"
 
 
 initialize_player:
