@@ -11,6 +11,12 @@ death_orb_velocity_y:
 
 
 spawn_death_orbs:
+    lda #DEATH_ORB_TILE
+    sta current_death_orb_tile_index
+
+    lda #0
+    sta death_orb_animation_timer
+
     lda #DEATH_ORB_DURATION
     sta death_orb_timer
 
@@ -57,7 +63,7 @@ draw_death_orbs:
         lda death_orb_y, x
         sta OAM_BUFFER_RAM + OAM_DEATH_ORB_START + 0, y
 
-        lda #DEATH_ORB_TILE
+        lda current_death_orb_tile_index
         sta OAM_BUFFER_RAM + OAM_DEATH_ORB_START + 1, y
 
         lda #$01 ;later when dash will be added change it so color will depending on is dash available
@@ -77,6 +83,10 @@ draw_death_orbs:
 update_death_orbs:
     lda death_orb_timer
     beq @done
+
+    
+    jsr update_orb_animation
+
 
     ldx #$0
 
@@ -138,3 +148,24 @@ hide_death_orbs_oam:
         bne @loop
     
     rts
+
+
+
+update_orb_animation:
+    inc death_orb_animation_timer
+
+    lda death_orb_animation_timer
+    cmp #DEATH_ORB_FRAME_DURATION
+    bcc @done
+
+    lda #0
+    sta death_orb_animation_timer
+
+    lda current_death_orb_tile_index
+    cmp #(DEATH_ORB_TILE+DEATH_ORB_ANIMATION_FRAME_COUNT - 1)
+    beq @done
+
+    inc current_death_orb_tile_index
+
+    @done:
+        rts

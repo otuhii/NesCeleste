@@ -127,6 +127,10 @@ death_orb_origin_x:
     .res 1
 death_orb_origin_y:
     .res 1
+current_death_orb_tile_index:
+    .res 1
+death_orb_animation_timer:
+    .res 1
 
 
 
@@ -167,7 +171,11 @@ main_loop:
         jsr read_controller
 
         jsr update_physics
-        
+                
+        lda player + PLAYER_FLAGS
+        and #%00000100
+        bne @dead
+
         jsr update_scroll
 
         jsr update_player
