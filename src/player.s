@@ -62,7 +62,6 @@ player_dead:
     jsr spawn_death_orbs
     jsr hide_player_oam
 
-
     @done:
         rts
 
