@@ -79,8 +79,18 @@ draw_death_orbs:
 
         lda current_death_orb_tile_index
         sta OAM_BUFFER_RAM + OAM_DEATH_ORB_START + 1, y
+        
+        lda physics_flags 
+        and #%00000010
+        beq @blue
 
-        lda #$01 ;later when dash will be added change it so color will depending on is dash available
+        @normal:
+            lda #$01
+            jmp :+
+        @blue:
+            lda #$02
+        :
+        
         sta OAM_BUFFER_RAM + OAM_DEATH_ORB_START + 2, y
 
         lda death_orb_x, x

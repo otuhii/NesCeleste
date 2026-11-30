@@ -196,7 +196,6 @@ update_player_oam_positions:
 
 
 update_player_oam_attributes:
-    ;;NEED TO TAKE PALLETES INTO ACCOUNT! 
     ; for now only changing horizontal flipping so just hardcoding the flipping if facing is left
     lda player + PLAYER_FLAGS
     and #%00000001
@@ -215,7 +214,21 @@ update_player_oam_attributes:
         sta OAM_BUFFER_RAM+OAM_PLAYER_POS+14
         sta OAM_BUFFER_RAM+OAM_PLAYER_POS+10
 
-        ora #%00000001 ; storing index 1 for pallete for hair tiles
+        pha
+
+        lda physics_flags ; i can probably move it out to set up some global variable 
+                                ;with this index for the pallete but not for now
+        and #%00000010
+        beq @blue
+
+        @normal:
+            pla
+            ora #%00000001 ; storing index 1 for pallete for hair tiles
+            jmp :+
+        @blue:
+            pla
+            ora #%00000010 ;storing index 2 for pallete for hair tiles
+        :
 
         ;hair attributes
         sta OAM_BUFFER_RAM+OAM_PLAYER_POS+18
