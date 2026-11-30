@@ -26,7 +26,7 @@ game_info:
 ;SOME GENERAL STUFF
 dash_elapsed_frames:;to calculate the time for the dash
     .res 1
-physics_flags:
+physics_flags:; first bit for non idle dash , second bit for dash availability
     .res 1
 new_frame_starts:
     .res 1
