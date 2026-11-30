@@ -58,6 +58,7 @@ player_dead:
     lda player + PLAYER_FLAGS
     ora #%00000100
     sta player + PLAYER_FLAGS
+    jsr death_sfx
     jsr spawn_death_orbs
     jsr hide_player_oam
 
