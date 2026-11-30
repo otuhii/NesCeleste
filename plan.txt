@@ -1,22 +1,2 @@
-refactor collisions code
-implement collision that kills a player
-    find a way to fix the bad spike collisions
-implement alive/dead player flag
-
-add particles for death
-    if player is alive:
-        update player physics
-        resolve collisions
-        update scrolling
-        update player sprites
-    if player is dead:
-        update death orbs
-        update death orb sprites
-
-        if particles timer == 0
-            respawn player
-
-
 add particles for wind(snow)
-
 strawberries

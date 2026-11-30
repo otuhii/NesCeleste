@@ -1,3 +1,5 @@
+.include "constants.s"
+
 .segment "HEADER";mesen helper, specifying memory layout and some other stuff
 
     ; iNES header
@@ -112,6 +114,22 @@ scroll:
 ppuctrl_copy:
     .res 1
 
+;;;;;;;;;;;;;;;;;;;;;;;;
+;;;     PARTICLES   ;;;;
+;;;;;;;;;;;;;;;;;;;;;;;;
+death_orb_x: 
+    .res DEATH_ORB_COUNT
+death_orb_y:
+    .res DEATH_ORB_COUNT
+death_orb_timer:
+    .res 1
+death_orb_origin_x:
+    .res 1
+death_orb_origin_y:
+    .res 1
+
+
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;
 
 .segment "VECTORS"
@@ -122,13 +140,11 @@ ppuctrl_copy:
 
     .addr irq
 
-.segment "CODE"
-
-.include "constants.s"
-
 .include "audio_data/famistudio_ca65.s"
 .include "audio_data/sfx.s"
+
 .segment "CODE"
+
 
 .include "player.s"
 .include "physics.s"
@@ -158,7 +174,7 @@ main_loop:
 
         jmp @skip
     @dead:
-        jsr handle_player_dead
+        jsr update_player_dead
 
 @skip:
     jmp main_loop

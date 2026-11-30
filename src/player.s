@@ -1,5 +1,6 @@
 .include "player_visuals.s"
 .include "player_states.s"
+.include "particles.s"
 
 
 initialize_player:
@@ -50,28 +51,43 @@ initialize_player:
 
 player_dead:
     lda player + PLAYER_FLAGS
+    and #%00000100 ;add constant for every player flag 
+    bne @done
+
+    lda player + PLAYER_FLAGS
     ora #%00000100
     sta player + PLAYER_FLAGS
-    lda #TILE_DEATH_HIT
-    rts
+    jsr spawn_death_orbs
+    jsr hide_player_oam
 
 
-    
+    @done:
+        rts
 
-;temporary
-handle_player_dead:
-    lda game_info + SPAWN_POSITION_X
-    sta player + PLAYER_LOW_X
-    lda game_info + SPAWN_POSITION_Y
-    sta player + PLAYER_Y
 
-    lda #$00
-    sta player + PLAYER_FLAGS
-    sta player + PLAYER_HIGH_X
+
+
+
+update_player_dead:
+    jsr update_death_orbs
+
+    lda death_orb_timer
+    bne @done
+
+    ;otherwise our dead animation was played and we can revive player
+    lda #0
     sta scroll + SCROLL_X_COPY
     sta scroll + SCROLL_Y_COPY
 
-    rts
+    jsr initialize_player
+
+    lda #0
+    sta death_orb_timer
+
+    jsr hide_death_orbs_oam
+
+    @done:
+        rts
 
 
 

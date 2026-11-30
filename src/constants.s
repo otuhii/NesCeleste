@@ -85,6 +85,20 @@ SCROLL_Y_COPY = 1
 
 SCROLL_THRESHOLD = 128
 
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;     DEATH ORBS    ;;;;
+;;;;;;;;;;;;;;;;;;;;;;;;;
+DEATH_ORB_COUNT = 8
+DEATH_ORB_DURATION = 10
+
+;8 player(general 4 + 4 hair) occupy 32 oam bytes
+OAM_DEATH_ORB_START = OAM_PLAYER_POS + 32
+
+DEATH_ORB_TILE = $60
+
+
+
 ;;;;; will be storing environment map per nametable tile
 ; on collisions for environment we just check the index input of that tile to find out 
 ;                       if it is a solid or we die(spikes) or we just can continue moving
