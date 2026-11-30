@@ -90,7 +90,7 @@ SCROLL_THRESHOLD = 128
 ;;;     DEATH ORBS    ;;;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;
 DEATH_ORB_COUNT = 8
-DEATH_ORB_DURATION = 32
+DEATH_ORB_DURATION = 40
 
 ;8 player(general 4 + 4 hair) occupy 32 oam bytes
 OAM_DEATH_ORB_START = OAM_PLAYER_POS + 32

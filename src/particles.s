@@ -121,19 +121,14 @@ update_death_orbs:
         jmp @draw
 
     @circle_orbit:
-        ;rotate every 2 frames
+        ;rotate every 4 frames
         lda death_orb_age
-        and #3  ; % 2
+        and #3  ; % 4
         bne @move_orbs
-
+        
         inc death_orb_angle
-        lda death_orb_angle
-        and #%00011111
-        sta death_orb_angle
-
     @move_orbs:
         jsr move_death_orbs_on_orbit
-
 
     @draw:
         jsr draw_death_orbs
