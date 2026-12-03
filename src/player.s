@@ -44,8 +44,8 @@ initialize_player:
     jsr update_player_state_info
     jsr select_player_animation
     jsr select_player_hair_animation
-    jsr update_player_oam
-    
+    jsr draw_player
+
     rts
 
 
@@ -104,7 +104,17 @@ update_player:
     jsr select_player_animation
     jsr select_player_hair_animation
 
+    rts
 
-    jsr update_player_oam
+
+draw_player:
+    ;oam contains this order [top left] [top right] [bottom left] [bottom right]
+    jsr update_player_oam_positions
+    jsr update_player_hair_oam_positions
+
+    jsr update_player_oam_attributes
+
+    jsr update_player_oam_tiles
+    jsr update_hair_oam_tiles
 
     rts

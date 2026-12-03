@@ -83,6 +83,8 @@ main_loop:
 
         jsr update_player
 
+        jsr draw_player
+
         lda pause_menu + PAUSE_MENU_IO 
         and #01
         bne @skip
@@ -97,9 +99,7 @@ main_loop:
 
 
     @skip:
-    jmp main_loop
-
-
+        jmp main_loop
 
 
 irq:

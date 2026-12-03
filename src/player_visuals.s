@@ -149,22 +149,6 @@ update_player_facing:
 
 
 
-
-
-update_player_oam:
-    ;oam contains this order [top left] [top right] [bottom left] [bottom right]
-    jsr update_player_oam_positions
-    jsr update_player_hair_oam_positions
-
-    jsr update_player_oam_attributes
-
-    jsr update_player_oam_tiles
-    jsr update_hair_oam_tiles
-
-    rts
-
-
-
 update_player_oam_positions:
     ;left column
     sec
