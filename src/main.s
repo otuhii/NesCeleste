@@ -47,6 +47,12 @@ main_loop:
     jsr wait_for_frame ; uppdating everything once per frame
     jsr famistudio_update
 
+    lda #SHOW_SNOW ; if this macro is not set, we are not initializing and later drawing the snow
+    beq :+
+        jsr update_snow
+        jsr draw_snow
+    : 
+
     lda player + PLAYER_FLAGS
     and #%00000100
     bne @dead
@@ -73,12 +79,6 @@ main_loop:
         jsr update_player
 
         jsr update_physics
-
-        lda #SHOW_SNOW ; if this macro is not set, we are not initializing and later drawing the snow
-        beq :+
-            jsr update_snow
-            jsr draw_snow
-        : 
 
         lda player + PLAYER_FLAGS
         and #%00000100
