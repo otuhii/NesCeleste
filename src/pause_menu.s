@@ -1,7 +1,6 @@
 pause_menu_update:
     lda current_frame_controller ; loads all of the current controller inputs
-    sta pause_menu_temp_controller ; stores the first copy
-    tax ; stores another copy in x
+    tax ; stores copy in x
     and #%00100000 ; check if select is pressed
     beq @io_already_checked_statement ; if it was alredy pressed, it goes to already_pressed to change state
         lda pause_menu + ALREADY_PRESSED_SELECT  ; loads the already checked controller
@@ -19,14 +18,11 @@ pause_menu_update:
             lda #0 
             sta pause_menu + ALREADY_PRESSED_SELECT ; resets the already_checked_state to 0 so that it can check again
     @end:
-    lda pause_menu_temp_controller ; loads the copy
-    sta current_frame_controller  ; stores copy into the main current_frame_controller
         rts 
 
 
 main_pause_menu:
     lda current_frame_controller ; gets current controller input data
-    sta pause_menu_temp_controller ; copies the current frame controller 
     tax ; loads copy of a to x
     and #%00001100 ; checks if the controller is either pressing up or down, else goes to end
     beq @is_released
@@ -45,8 +41,6 @@ main_pause_menu:
         lda #0
         sta pause_menu + ALREADY_PRESSED 
     @end:
-        lda pause_menu_temp_controller 
-        sta current_frame_controller 
 rts 
 
 .charmap 'I', $91 ; the tile id of I = $91 in the pattern table tile id
@@ -98,24 +92,25 @@ draw_text:
         rts 
 
 draw_pause_menu:
+    inc flicker ; every frame increase the flicker by 1, so that the last bit, bit 0 is always either 0 or 1, we dont care about other bits
     ldx #OAM_PAUSE_MENU_START ; loads the x offset from oam buffer ram start where things can be draw that is still open
     
     lda #< resume_str ; loads the low byte of resume_str
     sta text_ptr ; stores the low byte of resume str to the text ptr
     lda #> resume_str ; loads the high byte of resume_str
     sta text_ptr + 1 ; loads the high byte of resume_str to the location of text_ptr + 1
-    lda #RETURN_TEXT_X_POS ; loads predetermined x pos
+    lda #RESUME_TEXT_X_POS ; loads predetermined x pos
     sta text_x ; stores it in text_x
     lda pause_menu + RETURN_TO_TITLE_IO ; loads to check if the option to return to tile was selected
     and #01
     beq:+
-        lda #NOT_SELECTED_OPTION_ATTRIBUTE 
+        lda #NOT_SELECTED_OPTION_ATTRIBUTE ; takes premade attribute for the non selected text option
         jmp @skip_selected_color
     :
-    lda #SELECTED_OPTION_ATTRIBUTE ; takes color
+    lda #SELECTED_OPTION_ATTRIBUTE ; takes premade attribute for the selected text option
     @skip_selected_color:
     sta text_attribute ; store it in text_attribute
-    lda #RETURN_TEXT_Y_POS ; loads predetermined y pos
+    lda #RESUME_TEXT_Y_POS ; loads predetermined y pos
     jsr @set_text_y_pos ; checks if text_y should be offscreen and if it should, stores offscreen_Y_pos in text_y
     jsr draw_text ; draws the text
 
@@ -128,40 +123,46 @@ draw_pause_menu:
     lda pause_menu + RETURN_TO_TITLE_IO ; loads to check if the option to return to tile was selected
     and #01
     beq:+
-        lda #SELECTED_OPTION_ATTRIBUTE 
-        jmp @skip_selected_color2
+        lda #SELECTED_OPTION_ATTRIBUTE ; takes premade attribute for the selected text option
+        jmp @skip_selected_color2 
     :
-    lda #NOT_SELECTED_OPTION_ATTRIBUTE ; takes color
+    lda #NOT_SELECTED_OPTION_ATTRIBUTE ; takes premade attribute for the non selected text option
     @skip_selected_color2:
-    sta text_attribute ; predetermined
+    sta text_attribute ; loads whatever attribute is in a
     lda #TITLE_TEXT_Y_POS ; loads predetermined y pos
     jsr @set_text_y_pos ; checks if text_y should be offscreen and if it should, stores offscreen_Y_pos in text_y
     jsr draw_text ; draws the text
 
     @set_text_y_pos:
-    sta text_y 
-    lda pause_menu + PAUSE_MENU_IO 
+    sta text_y ; stores whichever predetermined y pos was loaded into a before jsr set_text_y_pos 
+    lda same_scanline ; loads latch to check if player and text on the same scanline
+    and #1 
+    beq @skip_scanline ; if Z = 1 then not on same scanline
+        lda flicker ; load flicker latch, its just a basic latch where when its #1, the text flickers, and when #0 madeline flickers
+        and #1
+        beq @skip_scanline ; if Z = 1 or flicker = #0 then it skips the hide, because the player is hidden, else it hides the text
+            jmp @hide ; goes to hide
+    @skip_scanline:
+    lda pause_menu + PAUSE_MENU_IO ; checks if pause menu is on or off
     and #01
-    bne @done
+    bne @done ; if its on, go to rts
+        jmp @hide ; else hide the text
+    @hide:
         lda #OFFSCREEN_Y_POS ; loads y pos that puts the sprites off screen
         sta text_y ; stores it in text_y
-
     @done:
         rts 
-    
-check_if_same_scanline: ; not used yet
-    lda PLAYER_Y
-        cmp RETURN_TEXT_Y_POS
-        bpl :+
-            lda PLAYER_Y
-            cmp TITLE_TEXT_Y_POS
-            bmi @skip_next_part
-                lda#$01
-                sta same_scan_line 
-            
+
+reset_loop_from_pause:
+    lda pause_menu + PAUSE_MENU_IO 
+    and #01 ; checks if pause menu is open
+    bne @skip
+        lda pause_menu + RETURN_TO_TITLE_IO 
+        and #01 ; checks if return to title option selected
+        beq:+ ; if selected
+            lda #0
+            sta $4015 ; load 2 to apu register to cut the sound, otherwise high pitch when reset
+            jmp reset ; reset the game
         :
-        lda#0
-        sta same_scan_line 
-        @skip_next_part:    
+    @skip: ; if the menu not open or the return to title option not selected
     rts 
-        

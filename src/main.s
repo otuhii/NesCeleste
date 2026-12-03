@@ -42,12 +42,10 @@
 .include "pause_menu.s"
 .include "startup.s"
 
-
 main_loop:
 
     jsr wait_for_frame ; uppdating everything once per frame
     jsr famistudio_update
-
 
     lda player + PLAYER_FLAGS
     and #%00000100
@@ -58,15 +56,22 @@ main_loop:
 
         jsr pause_menu_update
         
+        jsr is_on_same_scanline
+
         jsr draw_pause_menu ; draws the text for the menu
-        
+
+        jsr draw_player ; draws player
+
         lda pause_menu + PAUSE_MENU_IO ; loads current check value
         and #$01 ; checks if the pause button pressed
         beq :+ ; if not pressed continue
             jsr main_pause_menu ; if pressed go into pause menu
             jmp @skip ; skip the rest and restart the frame
         :
+
         
+        jsr update_player
+
         jsr update_physics
 
         lda #SHOW_SNOW ; if this macro is not set, we are not initializing and later drawing the snow
@@ -81,18 +86,7 @@ main_loop:
 
         jsr update_scroll
 
-        jsr update_player
-
-        jsr draw_player
-
-        lda pause_menu + PAUSE_MENU_IO 
-        and #01
-        bne @skip
-            lda pause_menu + RETURN_TO_TITLE_IO 
-            and #01
-            beq:+
-                jmp reset
-            :
+        jsr reset_loop_from_pause
         jmp @skip
     @dead:
         jsr update_player_dead

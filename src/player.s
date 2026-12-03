@@ -109,6 +109,18 @@ update_player:
 
 draw_player:
     ;oam contains this order [top left] [top right] [bottom left] [bottom right]
+    lda pause_menu + PAUSE_MENU_IO 
+    and #1
+    beq @skip_flicker
+        lda same_scanline 
+        and #1
+        beq @skip_flicker
+            lda flicker 
+            and #1
+            bne @skip_flicker
+                jsr hide_player_oam
+                jmp @done
+    @skip_flicker:
     jsr update_player_oam_positions
     jsr update_player_hair_oam_positions
 
@@ -117,4 +129,27 @@ draw_player:
     jsr update_player_oam_tiles
     jsr update_hair_oam_tiles
 
+    @done:
     rts
+
+is_on_same_scanline:
+    lda #0 
+    sta same_scanline ; stores 0 at same_scanline at the start so that default is the player not overlaping with text
+    lda pause_menu + PAUSE_MENU_IO ; 
+    and #1 ; checks if the menu is on or off
+    beq:+ ; if its off, skips straight to the end
+        lda #RESUME_TEXT_Y_POS ; loads the position of resume text
+        sec 
+        sbc #EXTRA_TEXT_BUFFER ; minuses the position by the predetermined buffer to give extra room in case player head is above text, but legs are bellow
+        cmp player + PLAYER_Y ; carry clear when a < m, meaning if a < m = resume_y < player_y, it goes to end (its anoying that y grows downwards on nes, took me a while to figure out)
+        bcs @end
+            lda #TITLE_TEXT_Y_POS ; loads the pos of title text, which is the bottom text
+            clc 
+            adc #EXTRA_TEXT_BUFFER ; adds the extra buffer to it, since y grows downwards, it basically adds an extra buffer bellow the text
+            cmp player + PLAYER_Y ; compares the values
+            bcc @end ; if carry clear, it ends, if set, stores #1 to same scanline
+                lda #1
+                sta same_scanline 
+    :
+    @end:
+        rts

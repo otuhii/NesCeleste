@@ -70,8 +70,6 @@ beq :+
 :
 
 
-
-
 bit $2002 ; reset latch
 lda #$00 ; default pos 0
 sta PPUSCROLL ; reset x pos to 0, do this because writing to $2006 and $2007 scrambles up ppu scroll pos
@@ -91,7 +89,10 @@ sta PPUMASK
     lda #0
     sta $4016 ; this sequence basically tels the controller to latch all current buttons in the shift register
 
-    lda $4016 ; loads the bits from shift register 1 by 1. since button A comes first, we only need to do it 1 time per loop
+    lda $4016 ; loads the bits from shift register 1 by 1. start button A comes fourth, so we load from $4016 4 times
+    lda $4016
+    lda $4016
+    lda $4016
     and #%00000001 ; check if the A is pressed
     beq @wait_press ; if A = 00000001, if A not pressed, controller returns #0, so the and fails, and Z=1 so it branches, when A pressed, %00000001 returns, with and Z = 0, so it doesnt branches
 
@@ -102,7 +103,10 @@ sta PPUMASK
     sta $4016
     lda #0
     sta $4016 ; forces the controller to latch all buttons to shift register
-    lda $4016 ; takes the first button from shift register which is a which is what we need
+    lda $4016 
+    lda $4016
+    lda $4016
+    lda $4016 ; takes the fourth button from shift register which is a which is what we need
     and #%00000001 ; checks if its being pressed
     bne @wait_release ; if is pressed, the loop and wait until it is not
 

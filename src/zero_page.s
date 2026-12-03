@@ -18,9 +18,6 @@ previous_frame_controller:
     .res 1
 current_frame_controller:
     .res 1
-pause_menu_temp_controller:
-    .res 1
-
 ;;;;ANIMATIONS
 selected_animation: ; 16 bit address to rom predefined animation oam layouts
     .res 2
@@ -147,7 +144,7 @@ text_y:
     .res 1
 text_attribute:
     .res 1
-same_scan_line:
+flicker:
     .res 1
-flicker_draw:
+same_scanline:
     .res 1
