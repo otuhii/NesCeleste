@@ -235,6 +235,11 @@ player_try_jump:
 player_apply_gravity:
     ;first checking if the speed is the dashing downward speed
     ;if it is change it to max fall speed
+    jsr toggle_gravity_apply_flag
+    lda physics_flags
+    and #%000000100
+    beq @done 
+
     lda player + PLAYER_VELOCITY_Y
     cmp #$03
     beq @change_dashing_speed_to_falling_speed 
@@ -366,4 +371,20 @@ update_dash_availability:
     sta physics_flags ;we can dash again so we set the flag to 1
 
     @done:
+        rts
+
+toggle_gravity_apply_flag:
+    lda physics_flags
+    and #%00000100
+    beq @set_flag
+    
+    lda physics_flags
+    and #%11111011
+    sta physics_flags
+    rts
+
+    @set_flag:
+        lda physics_flags
+        ora #%00000100
+        sta physics_flags
         rts
