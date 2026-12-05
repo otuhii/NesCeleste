@@ -116,6 +116,7 @@ advance_player_animation:
 
     ;we are here from crouching part thhus crouching state
     lda player + PLAYER_VELOCITY_Y ;if we are not moving, do not advance
+    bpl @done
     beq @done
 
     @advance_frame:

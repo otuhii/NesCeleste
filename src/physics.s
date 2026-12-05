@@ -188,36 +188,39 @@ update_player_dash:
     rts
 
 update_player_velocity:
-    lda current_frame_controller
-    and #BUTTON_LEFT_MASK
-    bne @left
+    ;maybe shouldve name it like update_player_horizontal_velocity
+    lda wall_jump_lock
+    beq @read_input
 
-    lda current_frame_controller
-    and #BUTTON_RIGHT_MASK
-    bne @right
+    dec wall_jump_lock
+    rts
 
-    lda #$00
-    jmp @store_velocity
+    @read_input:
+        lda current_frame_controller
+        and #BUTTON_LEFT_MASK
+        bne @left
 
-    @left: 
-        lda #$FF ;-1 in two's complement
+        lda current_frame_controller
+        and #BUTTON_RIGHT_MASK
+        bne @right
+
+        lda #$00
         jmp @store_velocity
 
-    @right:
-        lda #$01
+        @left: 
+            lda #$FF ;-1 in two's complement
+            jmp @store_velocity
+        @right:
+            lda #$01
 
-    @store_velocity:
-        sta player+PLAYER_VELOCITY_X
+        @store_velocity:
+            sta player+PLAYER_VELOCITY_X
 
     rts
 
 
 
 player_try_jump:
-    lda player + PLAYER_FLAGS
-    and #%00000010
-    beq @done
-
     lda current_frame_controller
     and #BUTTON_A_MASK
     beq @done
@@ -226,18 +229,51 @@ player_try_jump:
     and #BUTTON_A_MASK
     bne @done
 
-    jsr jump_sfx
-
-    lda #JUMP_VELOCITY
-    sta player + PLAYER_VELOCITY_Y
-
-    lda #0
-    sta jump_elapsed_frames
-
     lda player + PLAYER_FLAGS
-    and #%11111101
-    sta player + PLAYER_FLAGS
+    and #%00000010
+    bne @normal_jump_presets
 
+    lda player_wall_contact
+
+    cmp #WALL_RIGHT
+    beq @right_wall_jump_presets
+
+    cmp #WALL_LEFT
+    beq @left_wall_jump_presets
+
+    jmp @done
+
+    @normal_jump_presets:
+        jmp @jump
+
+    @right_wall_jump_presets:
+        lda #$fd ;-3 - pushing left
+        sta player + PLAYER_VELOCITY_X
+
+        lda #WALL_JUMP_LOCK_DUR
+        sta wall_jump_lock
+
+        jmp @jump
+    @left_wall_jump_presets:
+        lda #$3
+        sta player + PLAYER_VELOCITY_X
+
+        lda #WALL_JUMP_LOCK_DUR
+        sta wall_jump_lock
+
+        jmp @jump
+    @jump:
+        jsr jump_sfx
+
+        lda #JUMP_VELOCITY
+        sta player + PLAYER_VELOCITY_Y
+
+        lda #0
+        sta jump_elapsed_frames
+
+        lda player + PLAYER_FLAGS
+        and #%11111101
+        sta player + PLAYER_FLAGS
     @done:
         rts
 
@@ -413,6 +449,8 @@ update_dash_availability:
 
 
 player_apply_wall_movement:
+    lda wall_jump_lock
+
     lda player_wall_contact
     beq @done
 
@@ -421,15 +459,8 @@ player_apply_wall_movement:
     and #BUTTON_UP_MASK
     bne @climb_up
 
-
-    lda current_frame_controller
-    and #BUTTON_DOWN_MASK
-    bne @climb_down
-
-
-    lda #0
+    lda #1
     sta player + PLAYER_VELOCITY_Y
-
     jmp @done
 
     @climb_up:
@@ -437,10 +468,6 @@ player_apply_wall_movement:
         lda #$ff
         sta player + PLAYER_VELOCITY_Y
         jmp @done
-
-    @climb_down:
-        lda #1
-        sta player + PLAYER_VELOCITY_Y
 
     @done:
         rts

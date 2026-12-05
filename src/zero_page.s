@@ -92,6 +92,8 @@ collision_player_edge_low:
 ;crouching
 player_wall_contact:
     .res 1
+wall_jump_lock:
+    .res 1
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
