@@ -31,6 +31,7 @@ update_player_physics:
     bne @skip_jump;we check if we are dashing with timer and if we are we need to skip jump and gravity
     @normal_physics:
     jsr player_try_jump
+    jsr player_apply_jump_acc
     jsr player_apply_gravity
 
     @skip_jump:;after we are done with dash and if we need to skip it we continue with normal physics
@@ -48,6 +49,8 @@ update_player_physics:
     jsr update_dash_availability ;if we are on ground we can dash again so we set the flag to 1
 
     rts
+
+
 
 read_controller_dash:
     lda current_frame_controller
@@ -209,6 +212,10 @@ update_player_velocity:
 
 
 player_try_jump:
+    lda player + PLAYER_FLAGS
+    and #%00000010
+    beq @done
+
     lda current_frame_controller
     and #BUTTON_A_MASK
     beq @done
@@ -217,13 +224,13 @@ player_try_jump:
     and #BUTTON_A_MASK
     bne @done
 
-    lda player + PLAYER_FLAGS
-    and #%00000010
-    beq @done
-
     jsr jump_sfx
+
     lda #JUMP_VELOCITY
     sta player + PLAYER_VELOCITY_Y
+
+    lda #0
+    sta jump_elapsed_frames
 
     lda player + PLAYER_FLAGS
     and #%11111101
@@ -231,6 +238,37 @@ player_try_jump:
 
     @done:
         rts
+
+
+;a was not pressed, now pressed - starting new jump and initializing timer
+;a was pressed, and still holding - apply accelaration
+;a released during jump - stop applying accelaration
+;jump elapsed frame reaaches max point - stop applying accelaration
+player_apply_jump_acc:
+    lda jump_elapsed_frames
+    cmp #MAX_JUMP_ACC_FRAME
+    beq @done
+
+    lda current_frame_controller
+    and #BUTTON_A_MASK
+    beq @stop_acc
+
+    inc jump_elapsed_frames
+
+    lda player + PLAYER_VELOCITY_Y
+    clc
+    adc #JUMP_ACCELARATION
+    sta player + PLAYER_VELOCITY_Y
+
+    jmp @done
+
+    @stop_acc:
+        lda #0
+        sta jump_elapsed_frames
+
+    @done:
+        rts
+
 
 
 player_apply_gravity:

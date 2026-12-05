@@ -6,6 +6,10 @@ game_info:
 ;SOME GENERAL STUFF
 dash_elapsed_frames:;to calculate the time for the dash
     .res 1
+
+jump_elapsed_frames:
+    .res 1
+
 physics_flags:; first bit for non idle dash , second bit for dash availability
     .res 1
 new_frame_starts:
@@ -82,6 +86,7 @@ collision_spike_boundary:
     .res 1
 collision_player_edge_low:
     .res 1
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 nametable_read_ptr:
