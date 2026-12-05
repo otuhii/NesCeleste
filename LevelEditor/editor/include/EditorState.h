@@ -14,7 +14,8 @@ enum class EditorStage{
 enum class EditorTool
 {
     Tiles,
-    Collisions
+    Collisions,
+    Eraser
 };
 
 struct EditorState
@@ -26,6 +27,7 @@ struct EditorState
     uint8_t selectedPatternTable{0};
 
     bool showCollisions{false};
+    bool showGrid{false};
 };
 
 

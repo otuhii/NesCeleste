@@ -50,6 +50,14 @@ void LevelEditor::Draw() const
         }
     }
 
+    if (state_.showGrid)
+    {
+        for (const Rectf& bounds : layout_.nametable_bounds)
+        {
+            EditorRenderer::DrawNametableGrid(bounds);
+        }
+    }
+
     if (state_.stage == EditorStage::PickPattern)
     {
         EditorRenderer::DrawPatternTable(
@@ -137,6 +145,10 @@ void LevelEditor::ExecuteCommand(const EditorCommand &command)
     {
         state_.showCollisions = change_collision_visibility->visible;
     }
+    else if (const auto* change_grid_visibility{std::get_if<ChangeGridVisibility>(&command)})
+    {
+        state_.showGrid = change_grid_visibility->visible;
+    }
     else if (const auto* save_level{std::get_if<SaveLevel>(&command)})
     {
         Parser::ExportLevelInfo(
@@ -150,6 +162,13 @@ void LevelEditor::ExecuteCommand(const EditorCommand &command)
             import_export_filepath_,
             level_.nametables
         );
+    }
+    else if (const auto* clear_nametables{std::get_if<ClearAllNametables>(&command)})
+    {
+        for (Nametable& nametable : level_.nametables)
+        {
+            nametable.EmptyContents();
+        }
     }
 }
 

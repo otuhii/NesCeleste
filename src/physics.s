@@ -1,4 +1,4 @@
-.include "collisions.s"
+.include "collision_logic.s"
 
 
 
@@ -31,6 +31,7 @@ update_player_physics:
     bne @skip_jump;we check if we are dashing with timer and if we are we need to skip jump and gravity
     @normal_physics:
     jsr player_try_jump
+    jsr player_apply_jump_acc
     jsr player_apply_gravity
 
     @skip_jump:;after we are done with dash and if we need to skip it we continue with normal physics
@@ -40,6 +41,8 @@ update_player_physics:
     jsr move_player_horizontal
     jsr resolve_horizontal_env_collisions ;using nametable index check from collision table in rom_data, 
                                             ;2 bit per cell for fell possible variants of the cell
+
+    jsr player_apply_wall_movement
 
     jsr move_player_vertical
     jsr resolve_vertical_env_collisions
@@ -181,27 +184,167 @@ update_player_dash:
 @done:
     rts
 
-update_player_velocity:
+read_controller_dash:
+    lda current_frame_controller
+    and #BUTTON_B_MASK
+    beq @done; if button is not pressed we are done
+
+    lda current_frame_controller
+    and #$f0;;we want to check if the dpad was pressed
+    beq @done;if it was not pressed we are done
+
+    jsr calculate_dash_direction
+    @done:
+        rts
+
+calculate_dash_direction:
+    lda physics_flags
+    and #%00000010
+    beq @done 
+
+    @checkDPadDirections:
+    ; --- Check UP (Bit 3: $08) ---
+    lda current_frame_controller
+    and #BUTTON_UP_MASK
+    beq @checkDown       ; Skip if Up is not pressed
+    lda #$fc
+    sta player + PLAYER_VELOCITY_Y        ; Load target variable
+    lda physics_flags
+    ora #%00000001
+    sta physics_flags ;set the flag to dashing while not idle
+
+    @checkDown:
+    ; --- Check DOWN (Bit 2: $04) ---
+    lda current_frame_controller
+    and #BUTTON_DOWN_MASK
+    beq @checkLeft       ; Skip if Down is not pressed
+    lda #$04
+    sta player + PLAYER_VELOCITY_Y        ; Load target variable
+    lda physics_flags
+    ora #%00000001
+    sta physics_flags
+
+    @checkLeft:
+    ; --- Check LEFT (Bit 1: $02) ---
     lda current_frame_controller
     and #BUTTON_LEFT_MASK
-    bne @left
+    beq @checkRight      ; Skip if Left is not pressed
+    lda #$fc
+    sta player + PLAYER_VELOCITY_X
+    lda physics_flags
+    ora #%00000001
+    sta physics_flags
+    jsr adjust_dash_diagonal_velocity_left ; Adjust diagonal velocity for left dash
 
+    @checkRight:
+    ; --- Check RIGHT (Bit 0: $01) ---
     lda current_frame_controller
     and #BUTTON_RIGHT_MASK
-    bne @right
+    beq @turn_off_dash_availability_flag        ; Skip if Right is not pressed
+    lda player + PLAYER_VELOCITY_X
+    clc
+    adc #$04            ; Add value for Right (e.g., +10)
+    sta player + PLAYER_VELOCITY_X
+    lda physics_flags
+    ora #%00000001
+    sta physics_flags
+    jsr adjust_dash_diagonal_velocity_right ; Adjust diagonal velocity for right dash
 
-    lda #$00
-    jmp @store_velocity
+    @turn_off_dash_availability_flag:
+    ;lda physics_flags
+    ;and #%11111101 ; Clear the second bit to indicate dash is not available
+    ;sta physics_flags
 
-    @left: 
-        lda #$FF ;-1 in two's complement
+    @done:
+    rts
+
+
+
+update_player_dash:
+    lda dash_elapsed_frames
+    bne @continue_dash; we are in middle of dash
+@try_start:;we are trying to start a dash
+    lda physics_flags
+    and #%00000010
+    beq @done ;if we are not allowed to dash we are done
+    lda current_frame_controller
+    and #BUTTON_B_MASK
+    beq @done; if button is not pressed we are done
+
+    lda previous_frame_controller
+    and #BUTTON_B_MASK
+    bne @done;if button was pressed in previous frame we are done, we only want to start dash on first frame of button press
+
+    lda #$01
+    sta dash_elapsed_frames;westart the dash so we set the timer to 1
+    jsr dash_sfx
+    jsr read_controller_dash;we check if we are dashing with direction and then put the velocity in 
+    lda physics_flags
+    and #%00000001
+    bne @done;if we are dashing while not idle then we dont apply the dash based on facing direction
+    jmp @apply_idle_dash
+
+@continue_dash:
+    inc dash_elapsed_frames
+
+@apply_idle_dash:;we need to check which direction we are facing and dash in that direction
+    lda physics_flags
+    and #%00000001
+    bne @set_dash_unavailable_flag
+    lda physics_flags
+    and #%00000010
+    beq @done ;if we are not allowed to dash we are done
+    lda player + PLAYER_FLAGS
+    and #%00000001
+    bne @left_dash
+
+    lda #$04
+    jmp @store_dash_velocity
+
+@left_dash:;there is only one other direction now so we can just assume it is left if it is not right
+    lda #$fc; -4 in twos complement
+
+@store_dash_velocity:;then we put it in player velocity x so it will be calculated later in code
+    sta player + PLAYER_VELOCITY_X
+    lda #$00;we need to reset y velocity to 0 so we dont fall while dashing
+    sta player + PLAYER_VELOCITY_Y
+
+@set_dash_unavailable_flag:
+    lda physics_flags
+    and #%11111101 ; Clear the second bit to indicate dash is not available
+    sta physics_flags
+    rts
+@done:
+    rts
+
+update_player_velocity:
+    ;maybe shouldve name it like update_player_horizontal_velocity
+    lda wall_jump_lock
+    beq @read_input
+
+    dec wall_jump_lock
+    rts
+
+    @read_input:
+        lda current_frame_controller
+        and #BUTTON_LEFT_MASK
+        bne @left
+
+        lda current_frame_controller
+        and #BUTTON_RIGHT_MASK
+        bne @right
+
+        lda #$00
         jmp @store_velocity
 
-    @right:
-        lda #$01
+        @left: 
+            lda #$FF ;-1 in two's complement
+            jmp @store_velocity
+        @right:
+            lda #$01
 
-    @store_velocity:
-        sta player+PLAYER_VELOCITY_X
+        @store_velocity:
+            sta player+PLAYER_VELOCITY_X
 
     rts
 
@@ -218,28 +361,87 @@ player_try_jump:
 
     lda player + PLAYER_FLAGS
     and #%00000010
+    bne @normal_jump_presets
+
+    lda player_wall_contact
+
+    cmp #WALL_RIGHT
+    beq @right_wall_jump_presets
+
+    cmp #WALL_LEFT
+    beq @left_wall_jump_presets
+
+    jmp @done
+
+    @normal_jump_presets:
+        jmp @jump
+
+    @right_wall_jump_presets:
+        lda #$fd ;-3 - pushing left
+        sta player + PLAYER_VELOCITY_X
+
+        lda #WALL_JUMP_LOCK_DUR
+        sta wall_jump_lock
+
+        jmp @jump
+    @left_wall_jump_presets:
+        lda #$3
+        sta player + PLAYER_VELOCITY_X
+
+        lda #WALL_JUMP_LOCK_DUR
+        sta wall_jump_lock
+
+        jmp @jump
+    @jump:
+        jsr jump_sfx
+
+        lda #JUMP_VELOCITY
+        sta player + PLAYER_VELOCITY_Y
+
+        lda #0
+        sta jump_elapsed_frames
+
+        lda player + PLAYER_FLAGS
+        and #%11111101
+        sta player + PLAYER_FLAGS
+    @done:
+        rts
+
+
+;a was not pressed, now pressed - starting new jump and initializing timer
+;a was pressed, and still holding - apply accelaration
+;a released during jump - stop applying accelaration
+;jump elapsed frame reaaches max point - stop applying accelaration
+player_apply_jump_acc:
+    lda jump_elapsed_frames
+    cmp #MAX_JUMP_ACC_FRAME
     beq @done
 
+    lda current_frame_controller
+    and #BUTTON_A_MASK
+    beq @stop_acc
 
-    lda #JUMP_VELOCITY
+    inc jump_elapsed_frames
+
+    lda player + PLAYER_VELOCITY_Y
+    clc
+    adc #JUMP_ACCELARATION
     sta player + PLAYER_VELOCITY_Y
 
-    lda player + PLAYER_FLAGS
-    and #%11111101
-    sta player + PLAYER_FLAGS
+    jmp @done
+
+    @stop_acc:
+        lda #0
+        sta jump_elapsed_frames
 
     @done:
         rts
 
 
+
 player_apply_gravity:
     ;first checking if the speed is the dashing downward speed
     ;if it is change it to max fall speed
-    jsr toggle_gravity_apply_flag
-    lda physics_flags
-    and #%000000100
-    beq @done 
-
     lda player + PLAYER_VELOCITY_Y
     cmp #$03
     beq @change_dashing_speed_to_falling_speed 
@@ -373,18 +575,29 @@ update_dash_availability:
     @done:
         rts
 
-toggle_gravity_apply_flag:
-    lda physics_flags
-    and #%00000100
-    beq @set_flag
-    
-    lda physics_flags
-    and #%11111011
-    sta physics_flags
-    rts
 
-    @set_flag:
-        lda physics_flags
-        ora #%00000100
-        sta physics_flags
+
+
+player_apply_wall_movement:
+    lda wall_jump_lock
+
+    lda player_wall_contact
+    beq @done
+
+
+    lda current_frame_controller
+    and #BUTTON_UP_MASK
+    bne @climb_up
+
+    lda #1
+    sta player + PLAYER_VELOCITY_Y
+    jmp @done
+
+    @climb_up:
+        ;add also frame counter that player moves so you cannot climb forever
+        lda #$ff
+        sta player + PLAYER_VELOCITY_Y
+        jmp @done
+
+    @done:
         rts

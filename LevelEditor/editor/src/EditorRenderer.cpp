@@ -133,6 +133,12 @@ void EditorRenderer::DrawCollisionOverlay(
     const float tileWidth{bounds.width / Nametable::tile_count_x_};
     const float tileHeight{bounds.height / Nametable::tile_count_y_};
 
+    constexpr int tileResolution{8};
+    constexpr int spikeInset{2};
+
+    const float pixelWidth{tileWidth / tileResolution};
+    const float pixelHeight{tileHeight / tileResolution};
+
     for (int y{0}; y < Nametable::tile_count_y_; ++y)
     {
         for (int x{0}; x < Nametable::tile_count_x_; ++x)
@@ -141,29 +147,51 @@ void EditorRenderer::DrawCollisionOverlay(
                 nametable.collisionTypes[y * Nametable::tile_count_x_ + x]
             };
 
+            int offsetX{0};
+            int offsetY{0};
+            int width{tileResolution};
+            int height{tileResolution};
+
             switch (type)
             {
                 case CollisionType::Empty:
                     continue;
 
                 case CollisionType::Solid:
-                    utils::SetColor(0.f, 0.4f, 1.f, 0.4f);
                     break;
 
-                case CollisionType::Spikes:
-                    utils::SetColor(1.f, 0.f, 0.f, 0.4f);
+                case CollisionType::SpikeUp:
+                    offsetY = spikeInset;
+                    height -= spikeInset;
                     break;
 
-                case CollisionType::Special:
-                    utils::SetColor(0.7f, 0.f, 1.f, 0.4f);
+                case CollisionType::SpikeDown:
+                    height -= spikeInset;
                     break;
+
+                case CollisionType::SpikeLeft:
+                    offsetX = spikeInset;
+                    width -= spikeInset;
+                    break;
+
+                case CollisionType::SpikeRight:
+                    width -= spikeInset;
+                    break;
+
+                default:
+                    continue;
             }
 
+            if (type == CollisionType::Solid)
+                utils::SetColor(0.f, 0.4f, 1.f, 0.4f);
+            else
+                utils::SetColor(1.f, 0.f, 0.f, 0.4f);
+
             utils::FillRect(
-                bounds.left + static_cast<float>(x) * tileWidth,
-                bounds.top + static_cast<float>(y) * tileHeight,
-                tileWidth,
-                tileHeight
+                bounds.left + x * tileWidth + offsetX * pixelWidth,
+                bounds.top + y * tileHeight + offsetY * pixelHeight,
+                width * pixelWidth,
+                height * pixelHeight
             );
         }
     }
@@ -219,4 +247,49 @@ void EditorRenderer::DrawTile(
         }
     }
 
+}
+
+void EditorRenderer::DrawNametableGrid(const Rectf& bounds)
+{
+    const float tileWidth{
+        bounds.width / Nametable::tile_count_x_
+    };
+
+    const float tileHeight{
+        bounds.height / Nametable::tile_count_y_
+    };
+
+    constexpr float lineThickness{1.f};
+
+    utils::SetColor(1.f, 1.f, 1.f, 0.3f);
+
+    // Vertical grid lines
+    for (int x{0}; x < Nametable::tile_count_x_; ++x)
+    {
+        const float lineX{
+            bounds.left + x * tileWidth
+        };
+
+        utils::FillRect(
+            lineX,
+            bounds.top,
+            lineThickness,
+            bounds.height
+        );
+    }
+
+    // Horizontal grid lines
+    for (int y{1}; y < Nametable::tile_count_y_; ++y)
+    {
+        const float lineY{
+            bounds.top + y * tileHeight
+        };
+
+        utils::FillRect(
+            bounds.left,
+            lineY,
+            bounds.width,
+            lineThickness
+        );
+    }
 }

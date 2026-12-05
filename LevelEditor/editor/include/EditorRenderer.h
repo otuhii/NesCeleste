@@ -40,6 +40,10 @@ public:
         const Rectf& bounds
     );
 
+    static void DrawNametableGrid(
+            const Rectf& bounds
+    );
+
 private:
     static void DrawTile(
         uint8_t pattern_table_index,

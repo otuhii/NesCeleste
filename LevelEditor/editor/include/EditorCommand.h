@@ -51,6 +51,12 @@ struct ChangeTool {
 struct ChangeCollisionVisibility {
     bool visible{};
 };
+struct ChangeGridVisibility {
+    bool visible{};
+};
+
+struct ChangeToEraseMode{};
+struct ClearAllNametables{};
 
 struct SaveLevel{};
 struct LoadLevel{};
@@ -66,7 +72,9 @@ using EditorCommand = std::variant<
     ChangeSelectedTile,
     ChangePatternTable,
     ChangeTool,
-    ChangeCollisionVisibility
+    ChangeCollisionVisibility,
+    ClearAllNametables,
+    ChangeGridVisibility
 >;
 
 #endif //LEVELEDITOR_EDITORCOMMAND_H

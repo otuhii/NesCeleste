@@ -22,9 +22,9 @@ PLAYER_AABB_MIN_Y       = 13
 PLAYER_AABB_MAX_X       = 14
 PLAYER_AABB_MAX_Y       = 15
 ;0      0       0       0       0       0       0       0
-;                                          grounded   facing dir: 
-;                                           flag      1 - facing left 
-;                                                     0 - facing right
+;                                     dead   grounded   facing dir: 
+;                                     flag     flag        1 - facing left 
+;                                                          0 - facing right
 
 
 STATE_IDLE      = 0
@@ -36,10 +36,18 @@ STATE_CROUCHING = 5
 
 
 
-PLAYER_AABB_LOCAL_OFFSET_X = 2
-PLAYER_AABB_LOCAL_OFFSET_Y = 0
-PLAYER_AABB_WIDTH = 12
-PLAYER_AABB_HEIGHT = 16
+
+;;;;crouching
+WALL_NONE = 0
+WALL_RIGHT = 1
+WALL_LEFT = 2
+
+
+
+PLAYER_AABB_LOCAL_OFFSET_X = 4
+PLAYER_AABB_LOCAL_OFFSET_Y = 4
+PLAYER_AABB_WIDTH = 8
+PLAYER_AABB_HEIGHT = 12
 
 
 
@@ -49,14 +57,18 @@ AABB_MIN_Y = 1
 AABB_MAX_X = 2
 AABB_MAX_Y = 3
 
+SPIKE_INSET = 2
+
 
 
 
 ;;;;SOME PHYSICS CONSTANTS
 GRAVITY = 1
 MAX_FALL_SPEED = 2
-JUMP_VELOCITY = 249
-
+WALL_JUMP_LOCK_DUR = 8
+JUMP_VELOCITY = 255
+JUMP_ACCELARATION = 254
+MAX_JUMP_ACC_FRAME = 5
 
 
 
@@ -73,7 +85,10 @@ OAM_BUFFER_RAM = $0200
 
 ;PPU registers
 PPUCTRL = $2000
+PPUMASK = $2001
 PPUSCROLL = $2005
+PPUADDR = $2006
+PPUDATA = $2007
 
 ;scrolling
 SCROLL_X_COPY = 0
@@ -81,13 +96,70 @@ SCROLL_Y_COPY = 1
 
 SCROLL_THRESHOLD = 128
 
+;pause menu
+PAUSE_MENU_IO = 0
+RETURN_TO_TITLE_IO = 1
+ALREADY_PRESSED_SELECT = 2
+ALREADY_PRESSED = 3
+
+RESUME_TEXT_X_POS = 96
+RESUME_TEXT_Y_POS = 100
+TITLE_TEXT_X_POS = 96
+TITLE_TEXT_Y_POS = 116
+OFFSCREEN_Y_POS = 255
+EXTRA_TEXT_BUFFER = 16
+SELECTED_OPTION_ATTRIBUTE = %00100001
+NOT_SELECTED_OPTION_ATTRIBUTE = %00100011 
+OAM_PAUSE_MENU_START = OAM_SNOW_PARTICLES_START + SNOW_PARTICLE_COUNT * 4
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;    PARTICLES         ;;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+;;;     DEATH ORBS 
+DEATH_ORB_COUNT = 8
+DEATH_ORB_DURATION = 40
+
+;8 player(general 4 + 4 hair) occupy 32 oam bytes
+OAM_DEATH_ORB_START = OAM_PLAYER_POS + 32
+DEATH_ORB_TILE = $60
+DEATH_ORB_ANIMATION_FRAME_COUNT = $10
+DEATH_ORB_FRAME_DURATION = 4
+FRAME_COUNT_MOVE_TO_ORBIT = 8 ;how many frames we are allowing orbs to move to the orbit
+                                ; > frame_count_move_to_orbit - start iterating over positions on the circle orbit
+
+
+;;;   SNOW PARTICLES
+SNOW_PARTICLE_COUNT = 10
+SNOW_SMALL_PARTICLE_VELOCITY_X = 3
+SNOW_BIG_PARTICLE_VELOCITY_X = 1
+OAM_SNOW_PARTICLES_START = OAM_DEATH_ORB_START + DEATH_ORB_COUNT * 4
+BIG_SNOW_TILE = $70
+SMALL_SNOW_TILE = $71
+SNOW_TYPE_SMALL = 0
+SNOW_TYPE_BIG = 1
+SHOW_SNOW = 1 ; if it is one we show snow on title and level
+
+
 ;;;;; will be storing environment map per nametable tile
 ; on collisions for environment we just check the index input of that tile to find out 
 ;                       if it is a solid or we die(spikes) or we just can continue moving
-TILE_EMPTY   = %00
-TILE_SOLID   = %01
-TILE_SPIKES  = %10
-TILE_NOSTATENOW = %11 ;not supported
+TILE_EMPTY       = 0
+TILE_SOLID       = 1
+TILE_SPIKE_UP    = 2
+TILE_SPIKE_DOWN  = 3
+TILE_SPIKE_LEFT  = 4
+TILE_SPIKE_RIGHT = 5
+TILE_UNUSED      = 6
+TILE_UNUSED1     = 7
+TILE_UNUSED2     = 8
+TILE_UNUSED3     = 9
+TILE_UNUSED4     = 10
+TILE_UNUSED5     = 11
+TILE_UNUSED6     = 12
+TILE_UNUSED7     = 13
+TILE_UNUSED8     = 14
+TILE_DEATH_HIT   = 15
 
 
 ;;;;;;;;;;;;;;;;;;;;;
@@ -114,14 +186,19 @@ BUTTON_RIGHT_MASK   = %00000001
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 FAMISTUDIO_CFG_EXTERNAL          = 1
 FAMISTUDIO_CFG_NTSC_SUPPORT      = 1
-FAMISTUDIO_CFG_SFX_SUPPORT       = 0
+FAMISTUDIO_CFG_SFX_SUPPORT       = 1
+FAMISTUDIO_CFG_SFX_STREAMS       = 2
 FAMISTUDIO_CFG_DPCM_SUPPORT      = 0
 
-FAMISTUDIO_USE_FAMITRACKER_TEMPO = 1
-FAMISTUDIO_USE_VOLUME_TRACK      = 1
 FAMISTUDIO_USE_PITCH_TRACK       = 1
-FAMISTUDIO_USE_SLIDE_NOTES       = 1
-FAMISTUDIO_USE_DUTYCYCLE_EFFECT  = 1
+FAMISTUDIO_USE_FAMITRACKER_TEMPO = 1
+FAMISTUDIO_USE_FAMITRACKER_DELAYED_NOTES_OR_CUTS = 1
+FAMISTUDIO_USE_VOLUME_TRACK = 1
+FAMISTUDIO_USE_VOLUME_SLIDES = 1
+FAMISTUDIO_USE_SLIDE_NOTES = 1
+FAMISTUDIO_USE_NOISE_SLIDE_NOTES = 1
+FAMISTUDIO_USE_VIBRATO = 1
+FAMISTUDIO_USE_DUTYCYCLE_EFFECT = 1
 
 .define FAMISTUDIO_CA65_ZP_SEGMENT   ZEROPAGE ; famistudio's zero-page variables
 .define FAMISTUDIO_CA65_RAM_SEGMENT  BSS      ; famistudio's regular ram variables

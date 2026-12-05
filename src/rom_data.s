@@ -1,17 +1,17 @@
 initial_game_info:
-    .byte $50, $50 ; spawn position x and y
+    .byte $60, $50 ; spawn position x and y
 
 
 palette_data:
-	.byte $2F, $30, $31, $21 	;background palettes
-    .byte $00, $0A, $15, $01 	
-    .byte $00, $29, $28, $27 	
-    .byte $00, $34, $24, $14 	
+	.byte $2F, $30, $21, $11 	;background palettes
+    .byte $0F, $30, $3d, $2d 	
+    .byte $0f, $39, $29, $19 	
+    .byte $0f, $37, $16, $06 	
 
 	.byte $3E, $14, $37, $2C	;sprite palettes
     .byte $0F, $06, $36, $16	
-    .byte $00, $0F, $30, $27	
-    .byte $00, $3C, $2C, $1C 	
+    .byte $00, $11, $30, $21	
+    .byte $30, $30, $30, $30 	
 
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -51,8 +51,20 @@ dash_frames:
     .byte TILE_DASH_BL, TILE_DASH_BR
 
 crouch_frames:
-    .byte TILE_CROUCH_TL, TILE_CROUCH_TR
-    .byte TILE_CROUCH_BL, TILE_CROUCH_BR
+    .byte TILE_CROUCH_0_TL, TILE_CROUCH_0_TR
+    .byte TILE_CROUCH_0_BL, TILE_CROUCH_0_BR
+
+    .byte TILE_CROUCH_1_TL, TILE_CROUCH_1_TR
+    .byte TILE_CROUCH_1_BL, TILE_CROUCH_1_BR
+
+    .byte TILE_CROUCH_2_TL, TILE_CROUCH_2_TR
+    .byte TILE_CROUCH_2_BL, TILE_CROUCH_2_BR
+
+    .byte TILE_CROUCH_3_TL, TILE_CROUCH_3_TR
+    .byte TILE_CROUCH_3_BL, TILE_CROUCH_3_BR
+
+    .byte TILE_CROUCH_4_TL, TILE_CROUCH_4_TR
+    .byte TILE_CROUCH_4_BL, TILE_CROUCH_4_BR
 
 idle_frame_count:
     .byte 2
@@ -64,7 +76,10 @@ run_frame_count:
 run_frame_duration:
     .byte 10
 
-
+crouch_frame_count:
+    .byte 5
+crouch_frame_duration:
+    .byte 10
 
 
 
@@ -96,17 +111,51 @@ run_hair_offsets:
     .byte 255, 0
     .byte 255, 254
 
+crouch_hair_offsets:
+    .byte 1, 0
+    .byte 1, 0
+    .byte 0, 0
+    .byte 1, 0
+    .byte 0, 0
 
+
+snow_particle_initial_x:
+    .byte 12, 55, 90, 134, 178
+    .byte 205, 238, 30, 112, 162
+
+snow_particle_initial_y:
+    .byte 18, 58, 100, 144, 191
+    .byte 216, 35, 173, 85, 210
+
+snow_particle_types:
+    .byte SNOW_TYPE_SMALL, SNOW_TYPE_BIG, SNOW_TYPE_BIG, SNOW_TYPE_SMALL, SNOW_TYPE_SMALL
+    .byte SNOW_TYPE_BIG, SNOW_TYPE_SMALL, SNOW_TYPE_SMALL, SNOW_TYPE_BIG, SNOW_TYPE_SMALL
+
+snow_wave_y:
+    .byte 0, 1, 1, 2, 3, 3, 2, 1
+    .byte 0, $FF, $FF, $FE, $FD, $FD, $FE, $FF
+
+snow_particle_phase:
+    .byte 0, 3, 7, 10, 1
+    .byte 5, 12, 8, 2, 14
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;;;;;;;       COLLISION DATA          ;;;;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 collision_table_0:
-    .incbin "visual_data/level_info/collisions.bin", 0, 240
+    .incbin "visual_data/level_info/collisions.bin", 0, 480
 
 collision_table_1:
-    .incbin "visual_data/level_info/collisions.bin", 240, 240
+    .incbin "visual_data/level_info/collisions.bin", 480, 480
+
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;           NAMETABLES               ;;;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 initial_nametable_info:
     .incbin "visual_data/level_info/nametables.bin"
+    
+title_screen_nametable_info:
+    .incbin "visual_data/title_screen_nametables.bin"

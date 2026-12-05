@@ -1,3 +1,4 @@
+.include "collision_utilities.s"
 ;Two AABBs overlap when:
 ;   A.left < B.right
 ;   A.right > B.left
@@ -27,6 +28,9 @@ check_player_objects_collisions:
 
 
 resolve_horizontal_env_collisions:
+    lda #WALL_NONE
+    sta player_wall_contact
+
     ; if zero not execute
     lda player + PLAYER_VELOCITY_X
     ; beq @done - not working because @done label is further than 127 or -128 bytes
@@ -39,9 +43,8 @@ resolve_horizontal_env_collisions:
     clc
     adc player + PLAYER_AABB_MIN_Y
 
-    lsr ;three shifts divide by 8 thus we get current index in range 0 30
-    lsr
-    lsr
+    jsr world_y_to_tile_y
+
     sta collision_start_tile_y
 
     lda player + PLAYER_Y
@@ -50,9 +53,8 @@ resolve_horizontal_env_collisions:
     sec 
     sbc #$1 ; aabb maximumm boundaries are exclusive so that is why subtracting one
 
-    lsr ;three shifts divide by 8 thus we get current index in range 0 30
-    lsr
-    lsr
+    jsr world_y_to_tile_y
+
     sta collision_end_tile_y
 
 
@@ -68,51 +70,31 @@ resolve_horizontal_env_collisions:
     clc
     adc player + PLAYER_LOW_X
     sta collision_world_x_low
- 
 
     lda player + PLAYER_HIGH_X
     adc #$00
     sta collision_world_x_high
 
 
-
-    lda collision_world_x_low
-    lsr
-    lsr
-    lsr ;dividing by 8 so we get index information
-    sta collision_tile_x
-
-    lda collision_world_x_high
-    beq :+
-
-    lda collision_tile_x
-    ora #%00100000 ; our tile x is in world tile index format [0, 63]
+    jsr world_x_to_tile_x
     sta collision_tile_x
 
 
-:
     jsr check_solid_tiles_in_column
+    cmp #TILE_DEATH_HIT
+    
+    bne :+ ;player dead is not available for regular branching because it exceeds -128;127 range
+        jsr player_dead
+        rts
+    :
+
     cmp #TILE_SOLID
     bne @done
 
-    
-    lda collision_tile_x
-    and #%00011111 ; not taking into account 'high' bit, just local 0 31
-    asl
-    asl
-    asl ;converting x which is in 0 63 range to normal pixel values
+    lda #WALL_RIGHT
+    sta player_wall_contact
 
-    sta collision_world_x_low
-
-    lda collision_tile_x
-    lsr
-    lsr
-    lsr
-    lsr
-    lsr ;moving 5th bit into first one so we can just store it into the high byte of position
-
-    sta collision_world_x_high
-
+    jsr tile_x_to_world_x
 
     sec
     lda collision_world_x_low
@@ -138,44 +120,28 @@ resolve_horizontal_env_collisions:
         adc #$00
         sta collision_world_x_high
 
-
-        lda collision_world_x_low
-        lsr
-        lsr
-        lsr
+        jsr world_x_to_tile_x
         sta collision_tile_x
-        
-        lda collision_world_x_high
-        beq :+
-
-        lda collision_tile_x
-        ora #%00100000
-        sta collision_tile_x
-
-        :
+       
         jsr check_solid_tiles_in_column
+        cmp #TILE_DEATH_HIT
+        bne :+ ;player dead is not available for regular branching because it exceeds -128;127 range
+            jsr player_dead
+            rts
+        :
+
         cmp #TILE_SOLID
         bne @done
+
+        lda #WALL_LEFT
+        sta player_wall_contact
         
         lda collision_tile_x
         clc
         adc #1 ; taking next tile
         sta collision_tile_x
 
-        and #%00011111
-        asl
-        asl
-        asl ;converting x which is in 0 30 range to normal pixel values
-
-        sta collision_world_x_low
-
-        lda collision_tile_x
-        lsr
-        lsr
-        lsr
-        lsr
-        lsr
-        sta collision_world_x_high
+        jsr tile_x_to_world_x
 
         sec
         lda collision_world_x_low
@@ -223,21 +189,9 @@ resolve_vertical_env_collisions:
     adc #$00
     sta collision_world_x_high
     
-    lda collision_world_x_low
-    lsr ; three shifts right divide value by 8 thus we will get current 
-            ;index in which cell of nametable our player is remaining
-    lsr
-    lsr
-    sta collision_start_tile_x ; storing first index of col in collision_start_tile_x
 
-    lda collision_world_x_high
-    beq :+
-
-    lda collision_start_tile_x
-    ora #%00100000
+    jsr world_x_to_tile_x
     sta collision_start_tile_x
-    
-    :
 
     lda player + PLAYER_AABB_MAX_X
     sec 
@@ -251,26 +205,12 @@ resolve_vertical_env_collisions:
     adc #$00
     sta collision_world_x_high
 
-    lda collision_world_x_low
-    lsr ; three shifts right divide value by 8 thus we will get current 
-            ;index in which cell of nametable our player is remaining
-    lsr
-    lsr
-    sta  collision_end_tile_x ;storing last index of col in collision_end_tile_x zero page
-
-    lda collision_world_x_high
-    beq :+
-
-    lda collision_end_tile_x
-    ora #%00100000
+    jsr world_x_to_tile_x
     sta collision_end_tile_x
 
-    :
     ;;;;;CHECKING WHETHER MOVING UP OR DOWN
     lda player + PLAYER_VELOCITY_Y
     bmi @upmove
-
-
 
     ;downmove
     lda player + PLAYER_Y
@@ -279,24 +219,24 @@ resolve_vertical_env_collisions:
     sec 
     sbc #$1 ; aabb maximum boundaries are exclusive so that is why subtracting ones
 
-    lsr ; three shifts right divide value by 8 thus we will get current 
-            ;index in which cell of nametable our player is remaining
-    lsr
-    lsr
-
+    jsr world_y_to_tile_y
     sta collision_tile_y
 
 
     jsr check_solid_tiles_in_row
+    cmp #TILE_DEATH_HIT
+    bne :+ ;player dead is not available for regular branching because it exceeds -128;127 range
+        jsr player_dead
+        rts
+    :
+
     cmp #TILE_SOLID
     bne @done
 
     ;convering tile row to pixel so we can place him 
     ;on top of that platform that was hit
     lda collision_tile_y
-    asl
-    asl
-    asl ; y(index [0; 30])
+    jsr tile_y_to_world_y
 
     sec
     sbc player + PLAYER_AABB_MAX_Y
@@ -318,14 +258,16 @@ resolve_vertical_env_collisions:
         clc
         adc player + PLAYER_AABB_MIN_Y
 
-        lsr ; three shifts right divide value by 8 thus we will get current 
-                ;index in which cell of nametable our player is remaining
-        lsr
-        lsr
-
+        jsr world_y_to_tile_y
         sta collision_tile_y
 
         jsr check_solid_tiles_in_row
+        cmp #TILE_DEATH_HIT
+        bne :+ ;player dead is not available for regular branching because it exceeds -128;127 range
+            jsr player_dead
+            rts
+        :
+
         cmp #TILE_SOLID
         bne @done
 
@@ -335,10 +277,7 @@ resolve_vertical_env_collisions:
         clc
         adc #$1
 
-        asl
-        asl
-        asl ; y(index [0; 30])
-
+        jsr tile_y_to_world_y
 
         ;player's local top offset
         sec
@@ -363,10 +302,13 @@ check_solid_tiles_in_row:
         ldy collision_tile_y
         ;x = tile xpos
         ;y = tile ypos
-        jsr get_collision_tile_type
+        jsr check_collision_tile
 
         cmp #TILE_SOLID
         beq @solid
+
+        cmp #TILE_DEATH_HIT
+        beq @dead
 
         ;if we reached last tile and still no collision just return no collision
         cpx collision_end_tile_x
@@ -377,6 +319,9 @@ check_solid_tiles_in_row:
 
     @solid:
         lda #TILE_SOLID 
+        rts
+    @dead:
+        lda #TILE_DEATH_HIT
         rts
     @no_collision:
         lda #TILE_EMPTY
@@ -392,10 +337,14 @@ check_solid_tiles_in_column:
         ldx collision_tile_x
         ;x = tile xpos
         ;y = tile ypos
-        jsr get_collision_tile_type
+        
+        jsr check_collision_tile
 
         cmp #TILE_SOLID
         beq @solid
+
+        cmp #TILE_DEATH_HIT
+        beq @dead
 
         cpy collision_end_tile_y
         beq @no_collision
@@ -405,100 +354,174 @@ check_solid_tiles_in_column:
     @solid:
         lda #TILE_SOLID
         rts
+    @dead:
+        lda #TILE_DEATH_HIT
+        rts
     @no_collision:
         lda #TILE_EMPTY
         rts
 
 
+
+
+;input - 
+; X = tile index X(0;63)
+; Y = tile index Y(0; 29)
+;output -
+; A = TILE_EMPTY
+; A = TILE_SOLID
+; A = TILE_DEATH_HIT
+check_collision_tile:
+    jsr get_collision_tile_type
+
+    cmp #TILE_SOLID
+    beq @done
+
+    cmp #TILE_EMPTY
+    beq @done
+
+    jsr check_spike_contact
+    beq @empty
+
+    lda #TILE_DEATH_HIT
     rts
 
+    @empty:
+        lda #TILE_EMPTY
 
-
-;writes tile type into a based on x and y register
-get_collision_tile_type:
-;one byte contains 4 tiles
-;one row contains 32 tiles
-;one row in collision table occupies 8 bytes
-;thus offset with y is y * 8(which will be change to just 3 shifts to right of y value)
-;and to get x offset we need to x/4 because when index is 0-3 it will be 0 and so on and it fits our representation in bytes
-                                                        ;that first byte is 0-3
-    tya 
-    pha  ;preserve original tile y
-    asl
-    asl
-    asl
-    sta collision_byte_index; y * 8
-
-    txa ; x / 4
-    and #%00011111
-    lsr
-    lsr
-
-    clc
-    adc collision_byte_index
-    tay ; we store our y * 8 + int(x / 4) in y register
-
-
-    txa 
-    and #%00100000
-    bne @table2
-
-    @table1:
-        lda collision_table_0, y ; adding our y * 8 + int(x/4) offset to our table so we get byte that includes our desired tile
-        jmp @accessing
-    
-    @table2:
-        lda collision_table_1, y
-    
-    @accessing:
-        sta collision_packed_byte ;byte contains values for 4 tiles
-    
-    ;;;;;;;;;;;;;;;
-    ;;;;decoding;;;
-    ;;;;;;;;;;;;;;;
-
-
-    ;;;;;determining tile position within the byte using % division
-    ;      tile%4 == tile & 3 
-    ; https://stackoverflow.com/questions/7876351/why-is-x-3-identical-to-x-mod-4?utm_source=chatgpt.com
-
-    txa ;x contains x position to the thing
-    and #%00000011 ;tileX % 4 - gives us local position in that bit with remainder
-    tay
-
-    lda collision_packed_byte
-
-    cpy #0
-    beq @tile0
-
-    cpy #1
-    beq @tile1
-
-    cpy #2
-    beq @tile2
-
-    jmp @tile3
-
-    ;our shifts accumulate based on where our values is
-    ;for 0 6 shifs, for 1 we skip 2 shifts so we shift 4 times and so on
-    @tile0:
-        lsr
-        lsr
-    @tile1:
-        lsr
-        lsr
-    @tile2:
-        lsr
-        lsr
-    @tile3:
-        and #%00000011
-
-        sta collision_tile_type
-
-        pla
-        tay ;restoring origin y so counter is saved and valid
-
-        lda collision_tile_type
+    @done:
         rts
 
-    rts
+
+
+
+;NAMES SIGNIFY FACING DIRECTION THUS TILE_SPIKE_UP - spikes are facing up direction 
+;function that accounts for spikes having smaller hitbox than full tiles
+;input 
+; A = tile collision type
+; X = tile X (0; 63)
+; Y = tile Y (0; 29)
+
+;output 
+;  a = 1 if player actually touches spikes
+;  a = 0 otherwise
+check_spike_contact:
+    cmp #TILE_SPIKE_UP
+    beq @up
+
+    cmp #TILE_SPIKE_DOWN
+    beq @down
+
+    cmp #TILE_SPIKE_LEFT
+    beq @left
+
+    cmp #TILE_SPIKE_RIGHT
+    beq @right
+
+    jmp @miss
+
+    @up:
+        ;hit if player bottom > tileTop + SPIKE_INSET
+        tya
+        jsr tile_y_to_world_y
+
+        clc
+        adc #SPIKE_INSET
+        sta collision_spike_boundary
+
+        lda player + PLAYER_Y
+        clc
+        adc player + PLAYER_AABB_MAX_Y
+
+        cmp collision_spike_boundary
+        bcc @miss ; if player bottom is smaller than boundary
+        beq @miss ; if position is equal boundary
+        jmp @hit
+    @down:
+        ;hit if player top < tile_bottom - SPIKE_INSET
+        tya
+        jsr tile_y_to_world_y
+        clc
+        adc #(8-SPIKE_INSET)
+        sta collision_spike_boundary
+
+        lda player + PLAYER_Y
+        clc
+        adc player + PLAYER_AABB_MIN_Y
+
+        cmp collision_spike_boundary
+        bcc @miss
+        jmp @hit
+
+    @left:
+        ;hit if player right > tileLeft + SPIKE_INSET
+        stx collision_tile_x
+        jsr tile_x_to_world_x
+
+        clc
+        lda collision_world_x_low
+        adc #SPIKE_INSET
+        sta collision_world_x_low
+
+        lda collision_world_x_high
+        adc #0
+        sta collision_world_x_high
+
+        clc
+        lda player + PLAYER_LOW_X
+        adc player + PLAYER_AABB_MAX_X
+        sta collision_player_edge_low
+
+        lda player + PLAYER_HIGH_X
+        adc #0
+
+        cmp collision_world_x_high
+        bcc @miss ; means that high byte for player is 0 and tile is 1 thus they are in different tables thus imposible to hit => miss
+        bne @hit ;means that high byte for player is bigger than tile high byte(which is not really possible but just a guard)
+
+        ;low byte comparison if high bytes are equal
+        lda collision_player_edge_low
+        cmp collision_world_x_low
+        bcc @miss
+        beq @miss
+
+        jmp @hit
+
+    @right:
+        ;hit if player left < tileRight - SPIKE_INSET
+        stx collision_tile_x
+        jsr tile_x_to_world_x
+
+        clc
+        lda collision_world_x_low
+        adc #(8 - SPIKE_INSET)
+        sta collision_world_x_low
+
+        lda collision_world_x_high
+        adc #0
+        sta collision_world_x_high
+
+
+        clc
+        lda player + PLAYER_LOW_X
+        adc player + PLAYER_AABB_MIN_X
+        sta collision_player_edge_low
+
+        lda player + PLAYER_HIGH_X
+        adc #0
+
+        cmp collision_world_x_high
+        bcc @hit ;same as for left check but reversed
+        bne @miss
+
+        lda collision_player_edge_low
+        cmp collision_world_x_low
+        bcc @hit
+
+
+    @miss:
+        lda #0
+        rts
+    @hit:
+        lda #1
+        rts

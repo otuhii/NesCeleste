@@ -43,7 +43,7 @@ private:
         std::array<Nametable, 2>& nametables
     );
 
-    static std::array<uint8_t, 240>
+    static std::array<uint8_t, 480>
         EncodeCollisionTables(const Nametable& nametable);
     static std::array<uint8_t, 64>
         EncodeAttributes(const Nametable& nametable);

@@ -36,15 +36,30 @@ TILE_DASH_BR        = $19
 
 
 
-TILE_CROUCH_TL      = $0A
-TILE_CROUCH_TR      = $0B
-TILE_CROUCH_BL      = $1A
-TILE_CROUCH_BR      = $1B
+TILE_CROUCH_0_TL      = $48
+TILE_CROUCH_0_TR      = $49
+TILE_CROUCH_0_BL      = $58
+TILE_CROUCH_0_BR      = $59
 
+TILE_CROUCH_1_TL      = $48
+TILE_CROUCH_1_TR      = $49
+TILE_CROUCH_1_BL      = $58
+TILE_CROUCH_1_BR      = $5A
 
+TILE_CROUCH_2_TL      = $4B
+TILE_CROUCH_2_TR      = $4C
+TILE_CROUCH_2_BL      = $5B
+TILE_CROUCH_2_BR      = $5C
 
+TILE_CROUCH_3_TL      = $48
+TILE_CROUCH_3_TR      = $49
+TILE_CROUCH_3_BL      = $5D
+TILE_CROUCH_3_BR      = $5E
 
-
+TILE_CROUCH_4_TL      = $6A
+TILE_CROUCH_4_TR      = $6B
+TILE_CROUCH_4_BL      = $7A
+TILE_CROUCH_4_BR      = $7B
 
 
 
