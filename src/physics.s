@@ -52,7 +52,137 @@ update_player_physics:
 
     rts
 
+read_controller_dash:
+    lda current_frame_controller
+    and #BUTTON_B_MASK
+    beq @done; if button is not pressed we are done
 
+    lda current_frame_controller
+    and #$f0;;we want to check if the dpad was pressed
+    beq @done;if it was not pressed we are done
+
+    jsr calculate_dash_direction
+    @done:
+        rts
+
+calculate_dash_direction:
+    lda physics_flags
+    and #%00000010
+    beq @done 
+
+    @checkDPadDirections:
+    ; --- Check UP (Bit 3: $08) ---
+    lda current_frame_controller
+    and #BUTTON_UP_MASK
+    beq @checkDown       ; Skip if Up is not pressed
+    lda #$fc
+    sta player + PLAYER_VELOCITY_Y        ; Load target variable
+    lda physics_flags
+    ora #%00000001
+    sta physics_flags ;set the flag to dashing while not idle
+
+    @checkDown:
+    ; --- Check DOWN (Bit 2: $04) ---
+    lda current_frame_controller
+    and #BUTTON_DOWN_MASK
+    beq @checkLeft       ; Skip if Down is not pressed
+    lda #$04
+    sta player + PLAYER_VELOCITY_Y        ; Load target variable
+    lda physics_flags
+    ora #%00000001
+    sta physics_flags
+
+    @checkLeft:
+    ; --- Check LEFT (Bit 1: $02) ---
+    lda current_frame_controller
+    and #BUTTON_LEFT_MASK
+    beq @checkRight      ; Skip if Left is not pressed
+    lda #$fc
+    sta player + PLAYER_VELOCITY_X
+    lda physics_flags
+    ora #%00000001
+    sta physics_flags
+    jsr adjust_dash_diagonal_velocity_left ; Adjust diagonal velocity for left dash
+
+    @checkRight:
+    ; --- Check RIGHT (Bit 0: $01) ---
+    lda current_frame_controller
+    and #BUTTON_RIGHT_MASK
+    beq @turn_off_dash_availability_flag        ; Skip if Right is not pressed
+    lda player + PLAYER_VELOCITY_X
+    clc
+    adc #$04            ; Add value for Right (e.g., +10)
+    sta player + PLAYER_VELOCITY_X
+    lda physics_flags
+    ora #%00000001
+    sta physics_flags
+    jsr adjust_dash_diagonal_velocity_right ; Adjust diagonal velocity for right dash
+
+    @turn_off_dash_availability_flag:
+    ;lda physics_flags
+    ;and #%11111101 ; Clear the second bit to indicate dash is not available
+    ;sta physics_flags
+
+    @done:
+    rts
+
+
+
+update_player_dash:
+    lda dash_elapsed_frames
+    bne @continue_dash; we are in middle of dash
+@try_start:;we are trying to start a dash
+    lda physics_flags
+    and #%00000010
+    beq @done ;if we are not allowed to dash we are done
+    lda current_frame_controller
+    and #BUTTON_B_MASK
+    beq @done; if button is not pressed we are done
+
+    lda previous_frame_controller
+    and #BUTTON_B_MASK
+    bne @done;if button was pressed in previous frame we are done, we only want to start dash on first frame of button press
+
+    lda #$01
+    sta dash_elapsed_frames;westart the dash so we set the timer to 1
+    jsr read_controller_dash;we check if we are dashing with direction and then put the velocity in 
+    lda physics_flags
+    and #%00000001
+    bne @done;if we are dashing while not idle then we dont apply the dash based on facing direction
+    jmp @apply_idle_dash
+
+@continue_dash:
+    inc dash_elapsed_frames
+
+@apply_idle_dash:;we need to check which direction we are facing and dash in that direction
+    lda physics_flags
+    and #%00000001
+    bne @set_dash_unavailable_flag
+    lda physics_flags
+    and #%00000010
+    beq @done ;if we are not allowed to dash we are done
+    lda player + PLAYER_FLAGS
+    and #%00000001
+    bne @left_dash
+
+    lda #$04
+    jmp @store_dash_velocity
+
+@left_dash:;there is only one other direction now so we can just assume it is left if it is not right
+    lda #$fc; -4 in twos complement
+
+@store_dash_velocity:;then we put it in player velocity x so it will be calculated later in code
+    sta player + PLAYER_VELOCITY_X
+    lda #$00;we need to reset y velocity to 0 so we dont fall while dashing
+    sta player + PLAYER_VELOCITY_Y
+
+@set_dash_unavailable_flag:
+    lda physics_flags
+    and #%11111101 ; Clear the second bit to indicate dash is not available
+    sta physics_flags
+    rts
+@done:
+    rts
 
 read_controller_dash:
     lda current_frame_controller
