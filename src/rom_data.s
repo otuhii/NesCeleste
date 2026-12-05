@@ -83,6 +83,7 @@ crouch_frame_duration:
 
 
 
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;;;       HAIR            ;;;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -113,9 +114,9 @@ run_hair_offsets:
 crouch_hair_offsets:
     .byte 1, 0
     .byte 1, 0
+    .byte 0, 0
     .byte 1, 0
-    .byte 1, 0
-    .byte 1, 0
+    .byte 0, 0
 
 
 snow_particle_initial_x:
