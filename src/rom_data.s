@@ -51,8 +51,20 @@ dash_frames:
     .byte TILE_DASH_BL, TILE_DASH_BR
 
 crouch_frames:
-    .byte TILE_CROUCH_TL, TILE_CROUCH_TR
-    .byte TILE_CROUCH_BL, TILE_CROUCH_BR
+    .byte TILE_CROUCH_0_TL, TILE_CROUCH_0_TR
+    .byte TILE_CROUCH_0_BL, TILE_CROUCH_0_BR
+
+    .byte TILE_CROUCH_1_TL, TILE_CROUCH_1_TR
+    .byte TILE_CROUCH_1_BL, TILE_CROUCH_1_BR
+
+    .byte TILE_CROUCH_2_TL, TILE_CROUCH_2_TR
+    .byte TILE_CROUCH_2_BL, TILE_CROUCH_2_BR
+
+    .byte TILE_CROUCH_3_TL, TILE_CROUCH_3_TR
+    .byte TILE_CROUCH_3_BL, TILE_CROUCH_3_BR
+
+    .byte TILE_CROUCH_4_TL, TILE_CROUCH_4_TR
+    .byte TILE_CROUCH_4_BL, TILE_CROUCH_4_BR
 
 idle_frame_count:
     .byte 2
@@ -62,6 +74,11 @@ idle_frame_duration:
 run_frame_count:
     .byte 4
 run_frame_duration:
+    .byte 10
+
+crouch_frame_count:
+    .byte 5
+crouch_frame_duration:
     .byte 10
 
 
@@ -94,6 +111,10 @@ run_hair_offsets:
     .byte 255, 254
 
 crouch_hair_offsets:
+    .byte 1, 0
+    .byte 1, 0
+    .byte 1, 0
+    .byte 1, 0
     .byte 1, 0
 
 

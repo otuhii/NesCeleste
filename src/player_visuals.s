@@ -54,6 +54,11 @@ select_player_animation:
         sta selected_animation
         lda #>crouch_frames
         sta selected_animation+1
+
+        lda #<crouch_hair_offsets
+        sta selected_hair_offsets
+        lda #>crouch_hair_offsets
+        sta selected_hair_offsets+1
         rts
     @falling:
         lda #<fall_frames
@@ -105,7 +110,13 @@ advance_player_animation:
     cmp #STATE_IDLE
     beq @advance_frame
     cmp #STATE_RUNNING
+    beq @advance_frame
+    cmp #STATE_CROUCHING
     bne @done
+
+    ;we are here from crouching part thhus crouching state
+    lda player + PLAYER_VELOCITY_Y ;if we are not moving, do not advance
+    beq @done
 
     @advance_frame:
         inc player + PLAYER_ANIM_TIMER
@@ -167,7 +178,6 @@ update_player_oam_positions:
     lda player + PLAYER_Y
     sta OAM_BUFFER_RAM + OAM_PLAYER_POS + 0
     sta OAM_BUFFER_RAM + OAM_PLAYER_POS + 4
-
 
     ;bottom row
     clc

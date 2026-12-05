@@ -3,6 +3,10 @@ update_player_state:
     lda player + PLAYER_CURRENT_STATE
     sta player + PLAYER_PREVIOUS_STATE
 
+
+    lda player_wall_contact
+    bne @crouching
+
     lda player + PLAYER_VELOCITY_Y
     bmi @jumping ; load 7 most signifiicat bit to negative register, 
                  ;so basically suitable for two's complement neg value check
@@ -19,6 +23,9 @@ update_player_state:
         jmp @store
     @falling:
         lda #STATE_FALLING
+        jmp @store
+    @crouching:
+        lda #STATE_CROUCHING
         jmp @store
     @running:
         lda #STATE_RUNNING
@@ -66,8 +73,10 @@ update_player_state_info:
         ;;some pallete update and stuff        
         rts
     @crouching:
-        ;;later will also have animation
+        lda crouch_frame_count
+        sta player + PLAYER_MAX_FRAME_COUNT
+        lda crouch_frame_duration
+        sta player + PLAYER_ANIM_DURATION
         rts
-
     @done:
         rts
