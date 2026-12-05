@@ -42,6 +42,8 @@ update_player_physics:
     jsr resolve_horizontal_env_collisions ;using nametable index check from collision table in rom_data, 
                                             ;2 bit per cell for fell possible variants of the cell
 
+    jsr player_apply_wall_movement
+
     jsr move_player_vertical
     jsr resolve_vertical_env_collisions
     
@@ -403,6 +405,42 @@ update_dash_availability:
     lda physics_flags
     ora #%00000010
     sta physics_flags ;we can dash again so we set the flag to 1
+
+    @done:
+        rts
+
+
+
+
+player_apply_wall_movement:
+    lda player_wall_contact
+    beq @done
+
+
+    lda current_frame_controller
+    and #BUTTON_UP_MASK
+    bne @climb_up
+
+
+    lda current_frame_controller
+    and #BUTTON_DOWN_MASK
+    bne @climb_down
+
+
+    lda #0
+    sta player + PLAYER_VELOCITY_Y
+
+    jmp @done
+
+    @climb_up:
+        ;add also frame counter that player moves so you cannot climb forever
+        lda #$ff
+        sta player + PLAYER_VELOCITY_Y
+        jmp @done
+
+    @climb_down:
+        lda #1
+        sta player + PLAYER_VELOCITY_Y
 
     @done:
         rts

@@ -93,6 +93,8 @@ run_hair_offsets:
     .byte 255, 0
     .byte 255, 254
 
+crouch_hair_offsets:
+    .byte 1, 0
 
 
 snow_particle_initial_x:

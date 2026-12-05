@@ -87,6 +87,12 @@ collision_spike_boundary:
 collision_player_edge_low:
     .res 1
 
+
+
+;crouching
+player_wall_contact:
+    .res 1
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 nametable_read_ptr:

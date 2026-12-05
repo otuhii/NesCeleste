@@ -28,6 +28,9 @@ check_player_objects_collisions:
 
 
 resolve_horizontal_env_collisions:
+    lda #WALL_NONE
+    sta player_wall_contact
+
     ; if zero not execute
     lda player + PLAYER_VELOCITY_X
     ; beq @done - not working because @done label is further than 127 or -128 bytes
@@ -88,7 +91,9 @@ resolve_horizontal_env_collisions:
     cmp #TILE_SOLID
     bne @done
 
-    
+    lda #WALL_RIGHT
+    sta player_wall_contact
+
     jsr tile_x_to_world_x
 
     sec
@@ -127,6 +132,9 @@ resolve_horizontal_env_collisions:
 
         cmp #TILE_SOLID
         bne @done
+
+        lda #WALL_LEFT
+        sta player_wall_contact
         
         lda collision_tile_x
         clc
@@ -387,8 +395,7 @@ check_collision_tile:
 
 
 
-;NAMES SIGNIFY FACING DIRECTION THUS TILE_SPIKE_UP - spikes are facing top 
-
+;NAMES SIGNIFY FACING DIRECTION THUS TILE_SPIKE_UP - spikes are facing up direction 
 ;function that accounts for spikes having smaller hitbox than full tiles
 ;input 
 ; A = tile collision type
