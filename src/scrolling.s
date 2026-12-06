@@ -1,12 +1,12 @@
 update_scroll:
-    lda player + PLAYER_VELOCITY_X
+    lda player + PLAYER_OLD_VELOCITY_X_COPY
     bmi @reverse_scrolling
 
     @normal_scrolling:
         sec
         lda player + PLAYER_LOW_X ; load player x coordinate
         sbc scroll + SCROLL_X_COPY ; subtract it with the x of the viewport to get how far away from the left side the player is
-        cmp #SCROLL_THRESHOLD; player x needs to be bigger than threshold to start scrolling horizontaly
+        cmp #SCROLL_THRESHOLD ; player x needs to be bigger than threshold to start scrolling horizontaly
         bcc @return
         
         lda scroll + SCROLL_X_COPY

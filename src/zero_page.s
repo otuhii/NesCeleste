@@ -15,7 +15,7 @@ physics_flags:; first bit for non idle dash , second bit for dash availability
 new_frame_starts:
     .res 1
 player: 
-    .res 16
+    .res 17
 
 ;;;;INPUT
 previous_frame_controller:
@@ -107,9 +107,15 @@ nametable_read_ptr:
 ;;;;;;;;;;;;;;;;;;;;;;;;
 scroll:
     .res 2
+current_level:
+    .res 1
+;;;;;;;;;;;;;;;;;;;;;;;;
+;;;PPU REGISTER COPIES;;
+;;;;;;;;;;;;;;;;;;;;;;;;
 ppuctrl_copy:
     .res 1
-
+ppumask_copy:
+    .res 1
 ;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;     PARTICLES   ;;;;
 ;;;;;;;;;;;;;;;;;;;;;;;;

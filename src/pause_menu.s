@@ -4,7 +4,6 @@ pause_menu_update:
     and #%00100000 ; check if select is pressed
     beq @io_already_checked_statement ; if it was alredy pressed, it goes to already_pressed to change state
         lda pause_menu + ALREADY_PRESSED_SELECT  ; loads the already checked controller
-        and #$01
         bne @io_already_checked_statement ; if it already checked if the select is pressed, skip, so that the pause menu does not flicker on and of every frame
             lda pause_menu + PAUSE_MENU_IO 
             eor #%00000001 ; if bit 0 of pause_menu_io = 1, it becomes 0, and if = 0, becomes 1. Turns the pause menu on or off
@@ -27,7 +26,6 @@ main_pause_menu:
     and #%00001100 ; checks if the controller is either pressing up or down, else goes to end
     beq @is_released
         lda pause_menu + ALREADY_PRESSED 
-        and #$01 ; checkS if the up or down buttons were already pressed
         bne @end ; if no go up or down in the main menu
             lda pause_menu + RETURN_TO_TITLE_IO 
             eor #%00000001 
@@ -102,7 +100,6 @@ draw_pause_menu:
     lda #RESUME_TEXT_X_POS ; loads predetermined x pos
     sta text_x ; stores it in text_x
     lda pause_menu + RETURN_TO_TITLE_IO ; loads to check if the option to return to tile was selected
-    and #01
     beq:+
         lda #NOT_SELECTED_OPTION_ATTRIBUTE ; takes premade attribute for the non selected text option
         jmp @skip_selected_color
@@ -121,7 +118,6 @@ draw_pause_menu:
     lda #TITLE_TEXT_X_POS ; takes predetermined x pos
     sta text_x ; stores it
     lda pause_menu + RETURN_TO_TITLE_IO ; loads to check if the option to return to tile was selected
-    and #01
     beq:+
         lda #SELECTED_OPTION_ATTRIBUTE ; takes premade attribute for the selected text option
         jmp @skip_selected_color2 
@@ -144,7 +140,6 @@ draw_pause_menu:
             jmp @hide ; goes to hide
     @skip_scanline:
     lda pause_menu + PAUSE_MENU_IO ; checks if pause menu is on or off
-    and #01
     bne @done ; if its on, go to rts
         jmp @hide ; else hide the text
     @hide:
@@ -155,7 +150,6 @@ draw_pause_menu:
 
 reset_loop_from_pause:
     lda pause_menu + PAUSE_MENU_IO 
-    and #01 ; checks if pause menu is open
     bne @skip
         lda pause_menu + RETURN_TO_TITLE_IO 
         and #01 ; checks if return to title option selected

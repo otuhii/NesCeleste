@@ -81,6 +81,7 @@ lda #%00011110 ; bit 3 of PPUMASK turns on background rendering, so that you can
                 ; bit 4 - enable sprite rendering
                 ; bit 2 - enable sprites in leftmost 8 pixels to be drawn
 sta PPUMASK 
+sta ppumask_copy
 @wait_press:
     jsr title_snow_frame
 
@@ -112,6 +113,7 @@ sta PPUMASK
 
 lda #00
 sta PPUMASK 
+sta ppumask_copy
 
 rts
 
@@ -122,30 +124,41 @@ load_rom_data:
     sta game_info + SPAWN_POSITION_X
     lda initial_game_info + SPAWN_POSITION_Y
     sta game_info + SPAWN_POSITION_Y
-
+    jsr load_nametable
+    rts 
+load_nametable:
     ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
     ;loading nametables and attibute tables onto ppu;;
     ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
     ;maybe rewrite because i am not sure if writing this way is the best way
     lda $2002 ; read resets write pair for $2005/$2006
     lda #$20 ;high byte of address
-    sta $2006
+    sta PPUADDR 
     lda #$00 ;low byte of address
-    sta $2006
+    sta PPUADDR 
     ldx #$00
 
     ;setting up zero page pointer to current write page
-    lda #<initial_nametable_info
-    sta nametable_read_ptr
-    lda #>initial_nametable_info
-    sta nametable_read_ptr+1
-
+        lda current_level
+    bne:+
+        lda #<level_nametable_info_1
+        sta nametable_read_ptr
+        lda #>level_nametable_info_1
+        sta nametable_read_ptr+1
+    :
+    cmp #1
+    bne:+
+        lda #<level_nametable_info_2
+        sta nametable_read_ptr
+        lda #>level_nametable_info_2
+        sta nametable_read_ptr+1
+    :
     ldy #$00
     ldx #$00
     @load_background_loop:
         lda (nametable_read_ptr), y
-        sta $2007
-
+        sta PPUDATA 
+    
         iny
         bne @load_background_loop
 
@@ -158,8 +171,6 @@ load_rom_data:
 
     @end:
          rts
-
-
 
 reset:
     sei
@@ -251,10 +262,12 @@ sta $4014
 
 ; setting up color pallete info
 lda #$3f ;$3f00 - starting address of pallete ppu memory region
-sta $2006 ;2006 - ppu read/write address - it requires two writes
+sta PPUADDR ;2006 - ppu read/write address - it requires two writes
 lda #$00                                  ; order - most and then least
-sta $2006
+sta PPUADDR 
 
+lda #0
+sta current_level
 jsr load_rom_data
 
 
@@ -283,4 +296,5 @@ sta PPUCTRL
 sta ppuctrl_copy
 
 lda #%00011110
-sta $2001
+sta PPUMASK 
+sta ppumask_copy 
