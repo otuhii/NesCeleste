@@ -176,3 +176,31 @@ level_nametable_info_1:
 level_nametable_info_2:
     .incbin "visual_data/test_nametables/nametables_level_2.bin"
 
+
+
+
+
+
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;         STRAWBERRIES            ;;;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+.include "macros.s"
+
+;expands to .byte $highX, $lowX, $Y, $level_info
+strawberry_data:
+    STRAWBERRY $0080, $60, 0
+
+
+strawberry_animation_frames:
+    .byte TILE_STRAWBERRY_0_TL, TILE_STRAWBERRY_0_TR
+    .byte TILE_STRAWBERRY_0_BL, TILE_STRAWBERRY_0_BR
+
+    .byte TILE_STRAWBERRY_1_TL, TILE_STRAWBERRY_1_TR
+    .byte TILE_STRAWBERRY_1_BL, TILE_STRAWBERRY_1_BR
+
+    .byte TILE_STRAWBERRY_2_TL, TILE_STRAWBERRY_2_TR
+    .byte TILE_STRAWBERRY_2_BL, TILE_STRAWBERRY_2_BR
+
+    .byte TILE_STRAWBERRY_3_TL, TILE_STRAWBERRY_3_TR
+    .byte TILE_STRAWBERRY_3_BL, TILE_STRAWBERRY_3_BR
