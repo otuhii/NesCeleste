@@ -10,6 +10,9 @@ dash_elapsed_frames:;to calculate the time for the dash
 jump_elapsed_frames:
     .res 1
 
+walk_elapsed_frames:
+    .res 1
+    
 physics_flags:; first bit for non idle dash , second bit for dash availability
     .res 1
 new_frame_starts:
