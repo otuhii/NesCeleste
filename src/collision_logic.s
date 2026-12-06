@@ -433,8 +433,8 @@ check_spike_contact:
         adc player + PLAYER_AABB_MIN_Y
 
         cmp collision_spike_boundary
-        bcc @miss
-        jmp @hit
+        bcc @hit
+        jmp @miss
 
     @left:
         ;hit if player right > tileLeft + SPIKE_INSET

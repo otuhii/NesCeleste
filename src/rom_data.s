@@ -190,7 +190,7 @@ level_nametable_info_2:
 ;expands to .byte $highX, $lowX, $Y, $level_info
 strawberry_data:
     STRAWBERRY $0080, $60, 0
-
+    STRAWBERRY $0080, $60, 1
 
 strawberry_animation_frames:
     .byte TILE_STRAWBERRY_0_TL, TILE_STRAWBERRY_0_TR

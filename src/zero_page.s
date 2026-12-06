@@ -168,6 +168,11 @@ strawberry_screen_x:
 camera_x_high: ;maybe should not be here
     .res 1
 
+strawberry_anim_frame:
+    .res 1
+strawberry_anim_timer:
+    .res 1
+
 
 ;;pause menu
 pause_menu:
