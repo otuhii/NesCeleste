@@ -211,9 +211,13 @@ update_player_velocity:
         jmp @store_velocity
 
         @left: 
+            jsr set_player_starting_walk_frames
+            jsr calculate_starting_walk_frames
             lda #$FF ;-1 in two's complement
             jmp @store_velocity
         @right:
+            jsr set_player_starting_walk_frames
+            jsr calculate_starting_walk_frames
             lda #$01
 
         @store_velocity:
@@ -356,6 +360,10 @@ player_apply_gravity:
 
 
 move_player_horizontal:
+    lda walk_elapsed_frames
+    and #%00000001
+    bne @skip
+
     lda player + PLAYER_LOW_X
     clc
     adc player + PLAYER_VELOCITY_X
@@ -376,6 +384,8 @@ move_player_horizontal:
         sta player + PLAYER_HIGH_X
         rts
 
+    @skip:
+        rts
 
 move_player_vertical:
     clc
@@ -514,5 +524,31 @@ set_player_jump_availability_flag:
     lda physics_flags
     ora #%00001000
     sta physics_flags
+    @done:
+        rts
+
+set_player_starting_walk_frames:
+    lda player +PLAYER_VELOCITY_X
+    bne @done ;if we are not moving we dont need to set the starting walk
+
+    lda #$01
+    sta walk_elapsed_frames
+
+    @done:
+        rts
+
+calculate_starting_walk_frames:
+    lda walk_elapsed_frames
+    beq @done ;if we are not walking we dont need to calculate the starting walk frames
+
+    inc walk_elapsed_frames
+    
+    lda walk_elapsed_frames
+    cmp #MAX_STARTING_WALK_FRAMES
+    bcc @done ;if we are still in the starting walk frames we dont need to reset it
+
+    lda #$00
+    sta walk_elapsed_frames
+
     @done:
         rts
