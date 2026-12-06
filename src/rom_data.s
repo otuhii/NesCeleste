@@ -1,7 +1,6 @@
 initial_game_info:
     .byte $60, $50 ; spawn position x and y
 
-
 palette_data:
 	.byte $2F, $30, $21, $11 	;background palettes
     .byte $0F, $30, $3d, $2d 	
