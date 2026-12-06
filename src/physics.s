@@ -209,6 +209,7 @@ update_player_velocity:
         bne @right
 
         lda #$00
+        sta walk_elapsed_frames
         jmp @store_velocity
 
         @left: 
