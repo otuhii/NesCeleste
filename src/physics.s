@@ -231,7 +231,7 @@ player_try_jump:
 
     lda player + PLAYER_FLAGS
     and #%00000010
-    bne @normal_jump_presets
+    bne @jump
 
     lda player_wall_contact
 
@@ -242,26 +242,50 @@ player_try_jump:
     beq @left_wall_jump_presets
 
     jmp @done
-
-    @normal_jump_presets:
-        jmp @jump
-
+    
     @right_wall_jump_presets:
-        lda #$fd ;-3 - pushing left
+        lda current_frame_controller
+        and #BUTTON_LEFT_MASK
+        beq @small_left_jump
+
+        ;strong jump left
+        lda #$fd ;-3
         sta player + PLAYER_VELOCITY_X
 
         lda #WALL_JUMP_LOCK_DUR
         sta wall_jump_lock
-
         jmp @jump
+
+        @small_left_jump:
+            lda #$ff; -1
+            sta player + PLAYER_VELOCITY_X
+
+            lda #(WALL_JUMP_LOCK_DUR/2)
+            sta wall_jump_lock
+            jmp @jump
+
     @left_wall_jump_presets:
-        lda #$3
+        lda current_frame_controller
+        and #BUTTON_RIGHT_MASK
+        beq @small_right_jump
+
+        lda #3
         sta player + PLAYER_VELOCITY_X
 
         lda #WALL_JUMP_LOCK_DUR
         sta wall_jump_lock
 
         jmp @jump
+
+        @small_right_jump:
+            lda #1
+            sta player + PLAYER_VELOCITY_X
+
+            lda #(WALL_JUMP_LOCK_DUR/2)
+            sta wall_jump_lock
+
+            jmp @jump
+
     @jump:
         jsr jump_sfx
 
