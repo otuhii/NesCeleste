@@ -167,6 +167,7 @@ update_player_dash:
     and #%00000001
     bne @left_dash
 
+    ;this is the right dash
     lda #$04
     jmp @store_dash_velocity
 
@@ -238,7 +239,7 @@ player_try_jump:
 
     lda physics_flags
     and #%00001000
-    bne @normal_jump_presets
+    bne @normal_jump_presets 
 
     lda player_wall_contact
 
@@ -296,7 +297,7 @@ player_try_jump:
 ;jump elapsed frame reaaches max point - stop applying accelaration
 player_apply_jump_acc:
     lda physics_flags
-    and #%000000100
+    and #%00000100
     beq @done 
 
     lda jump_elapsed_frames
@@ -360,10 +361,21 @@ player_apply_gravity:
 
 
 move_player_horizontal:
+    ;we need to check if we are idle dashing then we shouldnt be able to skip calculations
+    lda player + PLAYER_VELOCITY_X
+    cmp #$fc;dashing velocity left
+    beq @normal_case
+
+    lda player + PLAYER_VELOCITY_X
+    cmp #$04;dashing velocity right
+    beq @normal_case
+
+    ;skips the movement calculation if frame counter is even
     lda walk_elapsed_frames
     and #%00000001
     bne @skip
 
+    @normal_case:
     lda player + PLAYER_LOW_X
     clc
     adc player + PLAYER_VELOCITY_X
