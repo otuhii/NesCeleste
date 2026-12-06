@@ -42,6 +42,8 @@ update_player_physics:
     jsr resolve_horizontal_env_collisions ;using nametable index check from collision table in rom_data, 
                                             ;2 bit per cell for fell possible variants of the cell
 
+    jsr update_wall_memory
+
     jsr player_apply_wall_movement
 
     jsr move_player_vertical
@@ -233,7 +235,10 @@ player_try_jump:
     and #%00000010
     bne @jump
 
-    lda player_wall_contact
+    lda wall_memory_frames
+    beq @done
+
+    lda last_wall_side
 
     cmp #WALL_RIGHT
     beq @right_wall_jump_presets
@@ -294,6 +299,7 @@ player_try_jump:
 
         lda #0
         sta jump_elapsed_frames
+        sta wall_memory_frames
 
         lda player + PLAYER_FLAGS
         and #%11111101
@@ -474,6 +480,7 @@ update_dash_availability:
 
 player_apply_wall_movement:
     lda wall_jump_lock
+    bne @done
 
     lda player_wall_contact
     beq @done
@@ -493,5 +500,23 @@ player_apply_wall_movement:
         sta player + PLAYER_VELOCITY_Y
         jmp @done
 
+    @done:
+        rts
+
+update_wall_memory:
+    lda player_wall_contact
+    beq @no_wall
+
+    sta last_wall_side
+
+    lda #WALL_MEMORY_DURATION
+    sta wall_memory_frames
+    rts
+
+    @no_wall:
+        lda wall_memory_frames
+        beq @done
+
+        dec wall_memory_frames
     @done:
         rts

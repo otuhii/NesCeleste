@@ -94,6 +94,11 @@ player_wall_contact:
     .res 1
 wall_jump_lock:
     .res 1
+last_wall_side:
+    .res 1
+wall_memory_frames:
+    .res 1
+
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
