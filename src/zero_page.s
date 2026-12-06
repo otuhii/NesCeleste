@@ -41,11 +41,9 @@ selected_hair_offsets:
 ;aabb object collisions;
 ;;;;;;;;;;;;;;;;;;;;;;;;
 collision_a: 
-    .res 4
+    .res AABB_SIZE
 collision_b: 
-    .res 4
-collision_result: 
-    .res 1
+    .res AABB_SIZE
 ;;;;;;;;;;;;;;;;;;;;;;;;
 
 
@@ -158,7 +156,18 @@ snow_particle_y:
 snow_frame:
     .res 1
 
-;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;    STRAWBERRIES   ;;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;
+strawberry_collected:
+    .res STRAWBERRY_COUNT
+next_drawn_strawberry_oam_addr:
+    .res 1
+strawberry_screen_x:
+    .res 1
+camera_x_high: ;maybe should not be here
+    .res 1
+
 
 ;;pause menu
 pause_menu:

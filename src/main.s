@@ -34,6 +34,7 @@
 
 .segment "CODE"
 
+.include "strawberries.s"
 .include "snow_particles.s"
 .include "player.s"
 .include "physics.s"
@@ -54,6 +55,8 @@ main_loop:
         jsr draw_snow
     : 
 
+    jsr draw_strawberries
+
     lda player + PLAYER_FLAGS
     and #%00000100
     bne @dead
@@ -68,6 +71,7 @@ main_loop:
         jsr draw_pause_menu ; draws the text for the menu
 
         jsr draw_player ; draws player
+
 
         lda pause_menu + PAUSE_MENU_IO ; loads current check value
         and #$01 ; checks if the pause button pressed

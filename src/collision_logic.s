@@ -1,29 +1,12 @@
 .include "collision_utilities.s"
-;Two AABBs overlap when:
-;   A.left < B.right
-;   A.right > B.left
-;   A.top < B.bottom
-;   A.bottom > B.top
-;All four conditions must hold.
-;store one aabb for madeline.
-;and check it against every aabb with some general routine
-; use collision_a and collision_b, store result of collision: object type, collided in collision_result
-check_aabb_collision:
-
-    rts
-
-
-
-
-
+.include "aabb_collisions.s"
 
 
 check_player_objects_collisions:
+    jsr check_strawberry_collision
 
-
+    
     rts
-
-
 
 
 

@@ -43,6 +43,8 @@ WALL_NONE = 0
 WALL_RIGHT = 1
 WALL_LEFT = 2
 
+SPIKE_INSET = 2
+
 
 
 PLAYER_AABB_LOCAL_OFFSET_X = 4
@@ -53,12 +55,15 @@ PLAYER_AABB_HEIGHT = 12
 
 
 ;;; AABB parameter offsets for zero page collision_a and collision_b
-AABB_MIN_X = 0
-AABB_MIN_Y = 1
-AABB_MAX_X = 2
-AABB_MAX_Y = 3
+; AABB structure offsets
+AABB_MIN_X_LOW  = 0
+AABB_MIN_X_HIGH = 1
+AABB_MAX_X_LOW  = 2
+AABB_MAX_X_HIGH = 3
+AABB_MIN_Y      = 4
+AABB_MAX_Y      = 5
 
-SPIKE_INSET = 2
+AABB_SIZE = 6
 
 
 
@@ -173,6 +178,26 @@ TILE_UNUSED6     = 12
 TILE_UNUSED7     = 13
 TILE_UNUSED8     = 14
 TILE_DEATH_HIT   = 15
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;;   STRAWBERRIES          ;;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+STRAWBERRY_AABB_OFFSET_X = 2
+STRAWBERRY_AABB_OFFSET_Y = 2
+
+STRAWBERRY_AABB_WIDTH  = 12
+STRAWBERRY_AABB_HEIGHT = 12
+
+STRAWBERRY_COUNT = 1
+OAM_STRAWBERRY_POSITION = OAM_PAUSE_MENU_START + 16 * 4
+
+STRAWBERRY_OAM_ATTRIBUTE = %00000000
+
+STRAWBERRY_FRAME_COUNT = 4
+STRAWBERRY_MAX_VISIBLE = 2
+
+
+
 
 
 ;;;;;;;;;;;;;;;;;;;;;
