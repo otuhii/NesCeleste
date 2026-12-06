@@ -1,4 +1,8 @@
 initialize_strawberries:
+    lda #0
+    sta strawberry_anim_frame
+    sta strawberry_anim_timer
+
     ldx #0
 
     @loop:
@@ -59,9 +63,26 @@ check_strawberry_collision:
 
 
 update_strawberry_animation:
-    rts
+    inc strawberry_anim_timer
 
+    lda strawberry_anim_timer
+    cmp #STRAWBERRY_ANIM_DURATION
+    bcc @done
 
+    lda #0
+    sta strawberry_anim_timer
+
+    inc strawberry_anim_frame
+
+    lda strawberry_anim_frame
+    cmp #STRAWBERRY_FRAME_COUNT
+    bcc @done
+
+    lda #0
+    sta strawberry_anim_frame
+
+    @done:
+        rts
 
 
 
@@ -72,7 +93,6 @@ draw_strawberries:
 
     ldy #OAM_STRAWBERRY_POSITION
     lda #$ff
-
 
     @hide:
         sta OAM_BUFFER_RAM, y
@@ -92,7 +112,7 @@ draw_strawberries:
 
     @loop:
         cpy #STRAWBERRY_COUNT
-        bne @done
+        beq @done
 
     ;are on the same level
     lda strawberry_data + 3, x
@@ -201,19 +221,25 @@ write_strawberry_oam:
     sta OAM_BUFFER_RAM + 7, y
     sta OAM_BUFFER_RAM + 15, y
 
-    lda #TILE_STRAWBERRY_0_TL
+
+    lda strawberry_anim_frame
+    asl
+    asl ; * 4
+    tax 
+
+    lda strawberry_animation_frames, x
     sta OAM_BUFFER_RAM + 1, y
 
-    lda #TILE_STRAWBERRY_0_TR
+    lda strawberry_animation_frames + 1, x
     sta OAM_BUFFER_RAM + 5, y
 
-    lda #TILE_STRAWBERRY_0_BL
+    lda strawberry_animation_frames + 2, x
     sta OAM_BUFFER_RAM + 9, y
 
-    lda #TILE_STRAWBERRY_0_BR
+    lda strawberry_animation_frames + 3, x
     sta OAM_BUFFER_RAM + 13, y
 
-    lda STRAWBERRY_OAM_ATTRIBUTE
+    lda #STRAWBERRY_OAM_ATTRIBUTE
 
     sta OAM_BUFFER_RAM + 2, y
     sta OAM_BUFFER_RAM + 6, y
