@@ -6,6 +6,8 @@
 
 #include "LevelData.h"
 
+#include <cmath>
+
 
 std::optional<EditorCommand> EditorInputHandler::OnKeyUp(
     const EditorState &state,

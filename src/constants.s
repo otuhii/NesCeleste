@@ -21,6 +21,7 @@ PLAYER_AABB_MIN_X       = 12
 PLAYER_AABB_MIN_Y       = 13
 PLAYER_AABB_MAX_X       = 14
 PLAYER_AABB_MAX_Y       = 15
+PLAYER_OLD_VELOCITY_X_COPY = 16
 ;0      0       0       0       0       0       0       0
 ;                                     dead   grounded   facing dir: 
 ;                                     flag     flag        1 - facing left 
@@ -68,6 +69,8 @@ OAM_PLAYER_POS = 0
 ;           index via game_info + SPAWN_POSITION_X to get access to x spawn positoon e.g
 SPAWN_POSITION_X = 0
 SPAWN_POSITION_Y = 1
+SPAWN_X_BUFFER = 5
+LVL_1_SPAWN_POS_Y = 210
 
 OAM_PAGE = $02
 OAM_BUFFER_RAM = $0200
