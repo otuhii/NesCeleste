@@ -11,6 +11,7 @@ update_physics:
 
 
 update_player_physics:
+    jsr set_player_jump_availability_flag
     lda dash_elapsed_frames;beacuse dash has priority ocer everything in physics its what needs to be checked first
     cmp #$10;check if dash timer has hit the limit
     bcc @dash_timer_valid;if it is valid
@@ -30,6 +31,7 @@ update_player_physics:
     lda dash_elapsed_frames
     bne @skip_jump;we check if we are dashing with timer and if we are we need to skip jump and gravity
     @normal_physics:
+    jsr toggle_gravity_apply_flag;it changes if the gravity dtuff is going to be calculated this frame or not
     jsr player_try_jump
     jsr player_apply_jump_acc
     jsr player_apply_gravity
@@ -170,6 +172,7 @@ update_player_dash:
     and #%00000001
     bne @left_dash
 
+    ;this is the right dash
     lda #$04
     jmp @store_dash_velocity
 
@@ -189,6 +192,10 @@ update_player_dash:
 @done:
     rts
 
+
+
+
+
 update_player_velocity:
     ;maybe shouldve name it like update_player_horizontal_velocity
     lda wall_jump_lock
@@ -207,12 +214,17 @@ update_player_velocity:
         bne @right
 
         lda #$00
+        sta walk_elapsed_frames
         jmp @store_velocity
 
         @left: 
+            jsr set_player_starting_walk_frames
+            jsr calculate_starting_walk_frames
             lda #$FF ;-1 in two's complement
             jmp @store_velocity
         @right:
+            jsr set_player_starting_walk_frames
+            jsr calculate_starting_walk_frames
             lda #$01
 
         @store_velocity:
@@ -231,9 +243,10 @@ player_try_jump:
     and #BUTTON_A_MASK
     bne @done
 
-    lda player + PLAYER_FLAGS
-    and #%00000010
-    bne @jump
+    
+    lda physics_flags
+    and #%00001000
+    bne @jump 
 
     lda wall_memory_frames
     beq @done
@@ -304,6 +317,11 @@ player_try_jump:
         lda player + PLAYER_FLAGS
         and #%11111101
         sta player + PLAYER_FLAGS
+
+        ;we set the jump availability flage to false beacuse we just jumped
+        lda physics_flags
+        and #%11110111
+        sta physics_flags
     @done:
         rts
 
@@ -313,6 +331,10 @@ player_try_jump:
 ;a released during jump - stop applying accelaration
 ;jump elapsed frame reaaches max point - stop applying accelaration
 player_apply_jump_acc:
+    lda physics_flags
+    and #%00000100
+    beq @done 
+
     lda jump_elapsed_frames
     cmp #MAX_JUMP_ACC_FRAME
     beq @done
@@ -342,6 +364,10 @@ player_apply_jump_acc:
 player_apply_gravity:
     ;first checking if the speed is the dashing downward speed
     ;if it is change it to max fall speed
+    lda physics_flags
+    and #%000000100
+    beq @done 
+
     lda player + PLAYER_VELOCITY_Y
     cmp #$03
     beq @change_dashing_speed_to_falling_speed 
@@ -370,6 +396,21 @@ player_apply_gravity:
 
 
 move_player_horizontal:
+    ;we need to check if we are idle dashing then we shouldnt be able to skip calculations
+    lda player + PLAYER_VELOCITY_X
+    cmp #$fc;dashing velocity left
+    beq @normal_case
+
+    lda player + PLAYER_VELOCITY_X
+    cmp #$04;dashing velocity right
+    beq @normal_case
+
+    ;skips the movement calculation if frame counter is even
+    lda walk_elapsed_frames
+    and #%00000001
+    bne @skip
+
+    @normal_case:
     lda player + PLAYER_LOW_X
     clc
     adc player + PLAYER_VELOCITY_X
@@ -390,6 +431,8 @@ move_player_horizontal:
         sta player + PLAYER_HIGH_X
         rts
 
+    @skip:
+        rts
 
 move_player_vertical:
     clc
@@ -476,6 +519,22 @@ update_dash_availability:
         rts
 
 
+toggle_gravity_apply_flag:
+    lda physics_flags
+    and #%00000100
+    beq @set_flag
+    
+    lda physics_flags
+    and #%11111011
+    sta physics_flags
+    rts
+
+    @set_flag:
+        lda physics_flags
+        ora #%00000100
+        sta physics_flags
+        rts
+
 
 
 player_apply_wall_movement:
@@ -503,6 +562,44 @@ player_apply_wall_movement:
     @done:
         rts
 
+set_player_jump_availability_flag:
+    ;beacuse being grounded is calculated by gravity and it resets every frame and gravity is being applied every other frame
+    ;we set the jump flage when it notices we are grounded and then remove it on jump
+    lda player + PLAYER_FLAGS
+    and #%00000010
+    beq @done ;if we are not on the ground we dont need to set the jump flag
+
+    lda physics_flags
+    ora #%00001000
+    sta physics_flags
+    @done:
+        rts
+
+set_player_starting_walk_frames:
+    lda player +PLAYER_VELOCITY_X
+    bne @done ;if we are not moving we dont need to set the starting walk
+
+    lda #$01
+    sta walk_elapsed_frames
+
+    @done:
+        rts
+
+calculate_starting_walk_frames:
+    lda walk_elapsed_frames
+    beq @done ;if we are not walking we dont need to calculate the starting walk frames
+
+    inc walk_elapsed_frames
+    
+    lda walk_elapsed_frames
+    cmp #MAX_STARTING_WALK_FRAMES
+    bcc @done ;if we are still in the starting walk frames we dont need to reset it
+
+    lda #$00
+    sta walk_elapsed_frames
+
+    @done:
+        rts
 update_wall_memory:
     lda player_wall_contact
     beq @no_wall
