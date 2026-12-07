@@ -8,7 +8,7 @@ palette_data:
     .byte $0f, $37, $16, $06 	
 
 	.byte $3E, $14, $37, $2C	;sprite palettes
-    .byte $0F, $06, $36, $16	
+    .byte $0F, $36, $16, $06	
     .byte $00, $11, $30, $21	
     .byte $30, $30, $30, $30 	
 

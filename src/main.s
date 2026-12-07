@@ -55,7 +55,7 @@ main_loop:
         jsr draw_snow
     : 
 
-    jsr update_strawberry_animation
+    jsr update_strawberries
     jsr draw_strawberries
 
     lda player + PLAYER_FLAGS
