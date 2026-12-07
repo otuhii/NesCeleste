@@ -32,7 +32,6 @@ check_strawberry_collision:
         cpy #STRAWBERRY_COUNT
         beq @done
 
-
         ;is strawberry on current level?
         lda strawberry_data + 3, x
         cmp current_level
@@ -161,28 +160,25 @@ draw_strawberries:
         cpy #STRAWBERRY_COUNT
         beq @done
 
-    ;are on the same level
-    lda strawberry_data + 3, x
-    cmp current_level
-    bne @next
+        ;are on the same level
+        lda strawberry_data + 3, x
+        cmp current_level
+        bne @next
 
-    lda strawberry_collected, y
-    bne @next
+        lda strawberry_collected, y
+        bne @next
 
-    jsr draw_single_strawberry
+        jsr draw_single_strawberry
 
-    @next:
-        iny
+        @next:
+            iny
 
-        tya 
-        asl
-        asl
-        tax
+            tya 
+            asl
+            asl
+            tax
 
-        jmp @loop
-
-
-
+            jmp @loop
     @done:
         rts
 
@@ -193,12 +189,9 @@ draw_single_strawberry:
     and #%00000001
     sta camera_x_high
 
-
-
     lda next_drawn_strawberry_oam_addr
     cmp #(OAM_STRAWBERRY_POSITION + STRAWBERRY_MAX_VISIBLE * 16)
     bcs @done
-    beq @done
 
     ;screen x = world x - scroll x
     sec
@@ -217,14 +210,12 @@ draw_single_strawberry:
     lda strawberry_screen_x
     cmp #241 ;require 16px to fit horizontally
     bcs @done
-    beq @done
 
     ;y
     lda strawberry_data + 2, x
     cmp #225 ;require strawberry to be fully visible vertically - useless actually
 
     bcs @done
-    beq @done
 
     jsr write_strawberry_oam
 
@@ -235,7 +226,6 @@ draw_single_strawberry:
 
 write_strawberry_oam:
 ;super annoying
-;todo: add animations
     ;preserving index
     tya
     pha

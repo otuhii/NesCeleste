@@ -284,7 +284,8 @@ sta scroll + SCROLL_X_COPY
 sta scroll + SCROLL_Y_COPY
 
 jsr initialize_player
-jsr initialize_strawberries
+
+jsr initialize_pickups
 
 lda #$00
 sta new_frame_starts

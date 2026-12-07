@@ -4,7 +4,7 @@
 
 update_physics:
     jsr update_player_physics
-    ; will combine some falling surroudings and stuff too
+    ; will combine some falling surroudings and stuff too - nooo..... we wont..
     rts
 
 
@@ -49,7 +49,7 @@ update_player_physics:
     jsr move_player_vertical
     jsr resolve_vertical_env_collisions
     
-    jsr check_player_objects_collisions ;using aabb
+    jsr check_player_pickup_collisions ;using aabb
     jsr update_dash_availability ;if we are on ground we can dash again so we set the flag to 1
 
     rts

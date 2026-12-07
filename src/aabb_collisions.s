@@ -127,3 +127,38 @@ load_strawberry_aabb:
     sta collision_b + AABB_MAX_Y
 
     rts
+
+
+;x register - offset for the shard data
+load_shard_aabb:
+    clc
+    ;low x 
+    lda shard_data, x
+    adc #SHARD_AABB_OFFSET_X
+    sta collision_b + AABB_MIN_X_LOW
+
+    ;high x
+    lda shard_data + 1, x
+    adc #0
+    sta collision_b + AABB_MIN_X_HIGH
+
+    lda shard_data, x
+    adc #(SHARD_AABB_OFFSET_X + SHARD_AABB_WIDTH)
+    sta collision_b + AABB_MAX_X_LOW
+
+    lda shard_data + 1, x
+    adc #0
+    sta collision_b + AABB_MIN_X_HIGH
+
+    ;y
+    clc
+    lda shard_data + 2, x
+    adc #SHARD_AABB_OFFSET_Y
+    sta collision_b + AABB_MIN_Y
+
+    clc
+    lda shard_data + 2, x
+    adc #(SHARD_AABB_OFFSET_Y + SHARD_AABB_HEIGHT)
+    sta collision_b + AABB_MAX_Y
+
+    rts

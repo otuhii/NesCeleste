@@ -10,7 +10,7 @@ palette_data:
 	.byte $3E, $14, $37, $2C	;sprite palettes
     .byte $0F, $36, $16, $06	
     .byte $00, $11, $30, $21	
-    .byte $30, $30, $30, $30 	
+    .byte $0F, $30, $29, $09 	
 
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -204,3 +204,25 @@ strawberry_animation_frames:
 
     .byte TILE_STRAWBERRY_3_TL, TILE_STRAWBERRY_3_TR
     .byte TILE_STRAWBERRY_3_BL, TILE_STRAWBERRY_3_BR
+
+
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;         DASH SHARDS              ;;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+shard_data:
+    SHARD $0080, $30, 0
+
+shard_animation_frames:
+    .byte TILE_SHARD_0_TL, TILE_SHARD_0_TR
+    .byte TILE_SHARD_0_BL, TILE_SHARD_0_BR
+
+    .byte TILE_SHARD_1_TL, TILE_SHARD_1_TR
+    .byte TILE_SHARD_1_BL, TILE_SHARD_1_BR
+
+    .byte TILE_SHARD_2_TL, TILE_SHARD_2_TR
+    .byte TILE_SHARD_2_BL, TILE_SHARD_2_BR
+    
+    .byte TILE_SHARD_3_TL, TILE_SHARD_3_TR
+    .byte TILE_SHARD_3_BL, TILE_SHARD_3_BR

@@ -2,11 +2,7 @@
 .include "aabb_collisions.s"
 
 
-check_player_objects_collisions:
-    jsr check_strawberry_collision
 
-    
-    rts
 
 
 

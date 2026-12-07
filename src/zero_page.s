@@ -156,13 +156,15 @@ snow_frame:
 ;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;;    STRAWBERRIES   ;;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;
+camera_x_high: ;maybe should not be here
+    .res 1
+
+
 strawberry_collected:
     .res STRAWBERRY_COUNT
 next_drawn_strawberry_oam_addr:
     .res 1
 strawberry_screen_x:
-    .res 1
-camera_x_high: ;maybe should not be here
     .res 1
 
 strawberry_anim_frame:
@@ -176,6 +178,21 @@ strawberry_y_direction: ;moving up or down
     .res 1
 strawberry_movement_timer:
     .res 1
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;    DASH SHARDS        ;;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+shards_collected:
+    .res SHARDS_COUNT
+next_draw_shard_oam_addr:
+    .res 1
+shard_screen_x:
+    .res 1
+shards_anim_frame:
+    .res 1
+shards_anim_timer:
+    .res 1
+
 
 
 ;;pause menu

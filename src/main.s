@@ -34,7 +34,7 @@
 
 .segment "CODE"
 
-.include "strawberries.s"
+.include "pickups.s"
 .include "snow_particles.s"
 .include "player.s"
 .include "physics.s"
@@ -55,8 +55,8 @@ main_loop:
         jsr draw_snow
     : 
 
-    jsr update_strawberries
-    jsr draw_strawberries
+    jsr update_pickups
+    jsr draw_pickups
 
     lda player + PLAYER_FLAGS
     and #%00000100
@@ -97,7 +97,6 @@ main_loop:
     @dead:
         jsr update_player_dead
 
-
     @skip:
         jmp main_loop
 
@@ -112,8 +111,6 @@ irq:
 
 .include "rom_data.s"
 .include "audio_data/song.s"
-
-
 
 .segment "CHARS"
 .incbin "visual_data/celeste.chr"
