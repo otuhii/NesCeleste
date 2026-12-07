@@ -310,7 +310,7 @@ player_try_jump:
         lda #JUMP_VELOCITY
         sta player + PLAYER_VELOCITY_Y
 
-        lda #0
+        lda #1
         sta jump_elapsed_frames
         sta wall_memory_frames
 
@@ -336,8 +336,11 @@ player_apply_jump_acc:
     beq @done 
 
     lda jump_elapsed_frames
+    beq @done ;
+
+    lda jump_elapsed_frames
     cmp #MAX_JUMP_ACC_FRAME
-    beq @done
+    beq @stop_acc
 
     lda current_frame_controller
     and #BUTTON_A_MASK
