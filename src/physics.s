@@ -242,67 +242,67 @@ player_try_jump:
     lda previous_frame_controller
     and #BUTTON_A_MASK
     bne @done
-
     
+    lda wall_memory_frames
+    bne @wall_jump
+
     lda physics_flags
     and #%00001000
     bne @jump 
 
-    lda wall_memory_frames
-    beq @done
+    @wall_jump:
+        lda last_wall_side
 
-    lda last_wall_side
+        cmp #WALL_RIGHT
+        beq @right_wall_jump_presets
 
-    cmp #WALL_RIGHT
-    beq @right_wall_jump_presets
+        cmp #WALL_LEFT
+        beq @left_wall_jump_presets
 
-    cmp #WALL_LEFT
-    beq @left_wall_jump_presets
+        jmp @done
+        
+        @right_wall_jump_presets:
+            lda current_frame_controller
+            and #BUTTON_LEFT_MASK
+            beq @small_left_jump
 
-    jmp @done
-    
-    @right_wall_jump_presets:
-        lda current_frame_controller
-        and #BUTTON_LEFT_MASK
-        beq @small_left_jump
-
-        ;strong jump left
-        lda #$fd ;-3
-        sta player + PLAYER_VELOCITY_X
-
-        lda #WALL_JUMP_LOCK_DUR
-        sta wall_jump_lock
-        jmp @jump
-
-        @small_left_jump:
-            lda #$ff; -1
+            ;strong jump left
+            lda #$fd ;-3
             sta player + PLAYER_VELOCITY_X
 
-            lda #(WALL_JUMP_LOCK_DUR/2)
+            lda #WALL_JUMP_LOCK_DUR
             sta wall_jump_lock
             jmp @jump
 
-    @left_wall_jump_presets:
-        lda current_frame_controller
-        and #BUTTON_RIGHT_MASK
-        beq @small_right_jump
+            @small_left_jump:
+                lda #$ff; -1
+                sta player + PLAYER_VELOCITY_X
 
-        lda #3
-        sta player + PLAYER_VELOCITY_X
+                lda #(WALL_JUMP_LOCK_DUR/2)
+                sta wall_jump_lock
+                jmp @jump
 
-        lda #WALL_JUMP_LOCK_DUR
-        sta wall_jump_lock
+        @left_wall_jump_presets:
+            lda current_frame_controller
+            and #BUTTON_RIGHT_MASK
+            beq @small_right_jump
 
-        jmp @jump
-
-        @small_right_jump:
-            lda #1
+            lda #3
             sta player + PLAYER_VELOCITY_X
 
-            lda #(WALL_JUMP_LOCK_DUR/2)
+            lda #WALL_JUMP_LOCK_DUR
             sta wall_jump_lock
 
             jmp @jump
+
+            @small_right_jump:
+                lda #1
+                sta player + PLAYER_VELOCITY_X
+
+                lda #(WALL_JUMP_LOCK_DUR/2)
+                sta wall_jump_lock
+
+                jmp @jump
 
     @jump:
         jsr jump_sfx
@@ -396,6 +396,9 @@ player_apply_gravity:
 
 
 move_player_horizontal:
+    lda wall_jump_lock
+    bne @normal_case
+
     ;we need to check if we are idle dashing then we shouldnt be able to skip calculations
     lda player + PLAYER_VELOCITY_X
     cmp #$fc;dashing velocity left
