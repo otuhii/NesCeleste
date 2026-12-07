@@ -11,6 +11,7 @@ update_physics:
 
 
 update_player_physics:
+    jsr update_grounded_flags
     jsr set_player_jump_availability_flag
     lda dash_elapsed_frames;beacuse dash has priority ocer everything in physics its what needs to be checked first
     cmp #$10;check if dash timer has hit the limit
@@ -498,14 +499,14 @@ adjust_dash_diagonal_velocity_right:;checks if we already are dashing in vertica
     @up:
         lda #$fd
         sta player + PLAYER_VELOCITY_Y
-        lda #$02
+        lda #$03
         sta player + PLAYER_VELOCITY_X
         rts
 
     @down:
         lda #$03
         sta player + PLAYER_VELOCITY_Y
-        lda #$02
+        lda #$03
         sta player + PLAYER_VELOCITY_X
         rts
 
@@ -637,4 +638,34 @@ update_wall_memory:
 
         dec wall_memory_frames
     @done:
+        rts
+update_grounded_flags:
+    ;beacuse the grounded flag from player is not true in all frames so
+    ;i check if it is false for two frams back to back then it means we are falling 
+    ;if we are falling we cannot jump then
+    ;i use the two last bits and add a value to the flags so it is used as a counter
+    lda physics_flags
+    and #%10000000
+    bne @switch_jump_availability_flag_off
+
+    lda player + PLAYER_FLAGS
+    and #%00000010
+    beq @not_grounded
+
+    lda physics_flags
+    and #%00111111
+    sta physics_flags
+    rts
+
+    @not_grounded:
+        lda physics_flags
+        clc
+        adc #%01000000
+        sta physics_flags
+        rts
+
+    @switch_jump_availability_flag_off:
+        lda physics_flags
+        and #%00110111
+        sta physics_flags
         rts

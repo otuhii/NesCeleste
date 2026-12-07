@@ -16,6 +16,7 @@ walk_elapsed_frames:
 physics_flags:; first bit for non idle dash , second bit for dash availability
 ;third gravity appliment flag, fourth bit for jump availability
 ;sixth bit for being on the wall
+;seventh and eighth are counter to see if you are on the ground or not
     .res 1
 new_frame_starts:
     .res 1
