@@ -78,7 +78,7 @@ run_frame_duration:
 crouch_frame_count:
     .byte 5
 crouch_frame_duration:
-    .byte 10
+    .byte 4
 
 
 
