@@ -40,11 +40,12 @@
 .include "input_handling.s"
 .include "scrolling.s"
 .include "pause_menu.s"
+.include "levels.s"
 .include "startup.s"
 
 main_loop:
-    jsr change_level
     jsr wait_for_frame ; uppdating everything once per frame
+    jsr change_level
     jsr famistudio_update
 
     lda #SHOW_SNOW ; if this macro is not set, we are not initializing and later drawing the snow
@@ -100,19 +101,6 @@ irq:
     rti ;nothing to do
 
 
-change_level:
-    lda player + PLAYER_HIGH_X
-    beq @skip
-        lda player + PLAYER_LOW_X
-        cmp #250
-        bne @skip
-            lda current_level
-            tax 
-            bne:+
-                jsr construct_level_1
-            :
-    @skip:
-    rts 
 
 .include "nmi.s"
 .include "sync.s"

@@ -1,39 +1,22 @@
 update_scroll:
-    lda player + PLAYER_OLD_VELOCITY_X_COPY
-    bmi @reverse_scrolling
-
-    @normal_scrolling:
-        sec
-        lda player + PLAYER_LOW_X ; load player x coordinate
-        sbc scroll + SCROLL_X_COPY ; subtract it with the x of the viewport to get how far away from the left side the player is
-        cmp #SCROLL_THRESHOLD ; player x needs to be bigger than threshold to start scrolling horizontaly
-        bcc @return
-        
-        lda scroll + SCROLL_X_COPY
-        cmp #255 ; max value for viewport so it does not wrap to the first nametable
-        beq @return
-        inc scroll + SCROLL_X_COPY
-        
-        bne @return
-        lda ppuctrl_copy
-        eor #%00000001
-        sta ppuctrl_copy
-        jmp @return
-
-    @reverse_scrolling:
-        sec
-        lda player + PLAYER_LOW_X
-        sbc scroll + SCROLL_X_COPY
-        cmp #SCROLL_THRESHOLD
-        bcs @return
-
-        lda scroll + SCROLL_X_COPY
-        beq @return ;min value 00 for viewport so it does not wrap to second nametable
-
-        dec scroll + SCROLL_X_COPY
-    
-    @return:
-        rts
+    lda player + PLAYER_LOW_X ; get player pos within nametable
+    sec 
+    sbc scroll + SCROLL_X_COPY ; - camera.x pos
+    cmp #SCROLL_THRESHOLD ; checks if the treshold is hit, if it is, scroll
+    beq @end ; if its equal, the player is standing on the threshold, so no scroll, else scroll
+        bmi @skip_scroll_right ; if the cmp resul is negative, skip scroll right and go to scroll left, else scroll right
+            lda scroll + SCROLL_X_COPY ; loads the camera_x pos
+            cmp #255 ; checks if it is touching the last pixel of nametable 1
+            beq:+ ; if it is touching, don't scroll
+                inc scroll + SCROLL_X_COPY ; else scroll, by inc the camera_x pos
+            :
+            jmp @end ; skips scroll left goes to the end
+        @skip_scroll_right:
+        lda scroll + SCROLL_X_COPY ; loads camera x pos
+        beq @end ; checks if camera_x in pos 0, if it is, camera does not scroll
+            dec scroll + SCROLL_X_COPY ;scroll left
+    @end:
+        rts 
 
 
 write_scroll:

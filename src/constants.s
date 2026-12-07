@@ -82,7 +82,15 @@ OAM_PLAYER_POS = 0
 ;           index via game_info + SPAWN_POSITION_X to get access to x spawn positoon e.g
 SPAWN_POSITION_X = 0
 SPAWN_POSITION_Y = 1
-SPAWN_X_BUFFER = 5
+SPAWN_POSITION_HIGH_X = 2
+
+;;;;;;;;level 0;;;;;;;;;
+LVL_0_SPAWN_POS_X = 20
+LVL_0_SPAWN_POS_Y = 210
+LVL_0_RETURN_POS_X = 230
+LVL_0_RETURN_POS_Y = 210
+;;;;;;;;level 1;;;;;;;;;
+LVL_1_SPAWN_POS_X = 5
 LVL_1_SPAWN_POS_Y = 210
 
 OAM_PAGE = $02
