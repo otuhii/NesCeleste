@@ -44,6 +44,10 @@ check_shard_collision:
         lda #1
         sta shards_collected, y
 
+        lda physics_flags
+        ora #%00000010 ;dash ready flag
+        sta physics_flags
+
     @next:
         iny 
         tya

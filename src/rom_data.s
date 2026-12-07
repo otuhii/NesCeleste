@@ -212,7 +212,7 @@ strawberry_animation_frames:
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 shard_data:
-    SHARD $0080, $30, 0
+    SHARD $0030, $a0, 0
 
 shard_animation_frames:
     .byte TILE_SHARD_0_TL, TILE_SHARD_0_TR
