@@ -115,9 +115,7 @@ calculate_dash_direction:
     lda current_frame_controller
     and #BUTTON_RIGHT_MASK
     beq @turn_off_dash_availability_flag        ; Skip if Right is not pressed
-    lda player + PLAYER_VELOCITY_X
-    clc
-    adc #$04            ; Add value for Right (e.g., +10)
+    lda #$04
     sta player + PLAYER_VELOCITY_X
     lda physics_flags
     ora #%00000001
@@ -242,13 +240,15 @@ player_try_jump:
     lda previous_frame_controller
     and #BUTTON_A_MASK
     bne @done
+
+    lda physics_flags
+    and #%00001000
+    beq @done ;if we are not allowed to jump we are done
     
     lda wall_memory_frames
     bne @wall_jump
 
-    lda physics_flags
-    and #%00001000
-    bne @jump 
+    jmp @jump 
 
     @wall_jump:
         lda last_wall_side
@@ -568,13 +568,28 @@ player_apply_wall_movement:
 set_player_jump_availability_flag:
     ;beacuse being grounded is calculated by gravity and it resets every frame and gravity is being applied every other frame
     ;we set the jump flage when it notices we are grounded and then remove it on jump
+    lda current_frame_controller
+    and #BUTTON_B_MASK
+    bne @set_flag_off ;
+
+    lda player_wall_contact
+    bne @set_flag
+
     lda player + PLAYER_FLAGS
     and #%00000010
     beq @done ;if we are not on the ground we dont need to set the jump flag
 
-    lda physics_flags
-    ora #%00001000
-    sta physics_flags
+    @set_flag:
+        lda physics_flags
+        ora #%00001000
+        sta physics_flags
+        
+        rts
+
+    @set_flag_off:
+        lda physics_flags
+        and #%11110111
+        sta physics_flags
     @done:
         rts
 
