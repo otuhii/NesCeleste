@@ -10,13 +10,13 @@ set(OBJECT_DIR
     ${CMAKE_BINARY_DIR}/obj
 )
 
-set(OUTPUT_DIR
+set(DEBUG_OUTPUT_DIR
     ${CMAKE_BINARY_DIR}/output
 )
 
 file(MAKE_DIRECTORY
     ${OBJECT_DIR}
-    ${OUTPUT_DIR}
+    ${DEBUG_OUTPUT_DIR}
 )
 
 set(SOURCE
@@ -32,19 +32,19 @@ set(OBJECT
 )
 
 set(ROM
-    ${OUTPUT_DIR}/game.nes
+    ${CMAKE_HOME_DIRECTORY}/celeste.nes
 )
 
 set(MAP
-    ${OUTPUT_DIR}/game.map.txt
+    ${DEBUG_OUTPUT_DIR}/game.map.txt
 )
 
 set(LABELS
-    ${OUTPUT_DIR}/game.labels.txt
+    ${DEBUG_OUTPUT_DIR}/game.labels.txt
 )
 
 set(DEBUG
-    ${OUTPUT_DIR}/game.dbg
+    ${DEBUG_OUTPUT_DIR}/game.dbg
 )
 
 
@@ -86,7 +86,7 @@ add_custom_command(
         ${OBJECT}
         ${MEMORY_LAYOUT}
 
-    COMMENT "Linking game.nes"
+    COMMENT "Linking celeste.nes"
 )
 
 add_custom_target(
