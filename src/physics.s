@@ -623,6 +623,8 @@ calculate_starting_walk_frames:
 
     @done:
         rts
+
+
 update_wall_memory:
     lda player_wall_contact
     beq @no_wall
@@ -640,6 +642,8 @@ update_wall_memory:
         dec wall_memory_frames
     @done:
         rts
+
+
 update_grounded_flags:
     ;beacuse the grounded flag from player is not true in all frames so
     ;i check if it is false for two frams back to back then it means we are falling 

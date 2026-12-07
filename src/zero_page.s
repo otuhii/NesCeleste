@@ -190,6 +190,8 @@ strawberry_movement_timer:
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 shards_collected:
     .res SHARDS_COUNT
+shards_renewal_timer: ; 0 is high byte and 1 is low byte
+    .res SHARDS_COUNT*2 ;16 bit counter for every shard
 next_draw_shard_oam_addr:
     .res 1
 shard_screen_x:
@@ -197,6 +199,8 @@ shard_screen_x:
 shards_anim_frame:
     .res 1
 shards_anim_timer:
+    .res 1
+is_current_shard_collected:
     .res 1
 
 
