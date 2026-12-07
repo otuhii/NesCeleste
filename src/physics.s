@@ -154,16 +154,17 @@ update_player_dash:
     jsr read_controller_dash;we check if we are dashing with direction and then put the velocity in 
     lda physics_flags
     and #%00000001
-    bne @done;if we are dashing while not idle then we dont apply the dash based on facing direction
+    bne @set_dash_unavailable_flag;if we are dashing while not idle then we dont apply the dash based on facing direction
     jmp @apply_idle_dash
 
 @continue_dash:
     inc dash_elapsed_frames
+    jmp @done
 
 @apply_idle_dash:;we need to check which direction we are facing and dash in that direction
     lda physics_flags
     and #%00000001
-    bne @set_dash_unavailable_flag
+    bne @done
     lda physics_flags
     and #%00000010
     beq @done ;if we are not allowed to dash we are done
