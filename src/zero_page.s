@@ -1,7 +1,7 @@
 ;intitial game data
 ;should remain constant over time, used for level reseting after player death
 game_info: 
-    .res 2
+    .res 3
 
 ;SOME GENERAL STUFF
 dash_elapsed_frames:;to calculate the time for the dash

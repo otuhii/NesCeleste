@@ -7,7 +7,7 @@ initialize_player:
 ; setting up position to spawn point
     lda game_info + SPAWN_POSITION_X 
     sta player + PLAYER_LOW_X ;only spawning player in the first nametable/collision table
-    lda #$00
+    lda game_info + SPAWN_POSITION_HIGH_X
     sta player + PLAYER_HIGH_X
     lda game_info + SPAWN_POSITION_Y
     sta player + PLAYER_Y
@@ -76,10 +76,16 @@ update_player_dead:
     bne @done
 
     ;otherwise our dead animation was played and we can revive player
+    lda game_info + SPAWN_POSITION_HIGH_X
+    beq:+
+        lda #255
+        sta scroll + SCROLL_X_COPY
+        jmp @skip
+    :
     lda #0
     sta scroll + SCROLL_X_COPY
     sta scroll + SCROLL_Y_COPY
-
+    @skip:
     jsr initialize_player
 
     lda #0
