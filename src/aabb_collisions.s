@@ -115,11 +115,15 @@ load_strawberry_aabb:
     ;y
     lda strawberry_data + 2, x
     adc #STRAWBERRY_AABB_OFFSET_Y
+    clc
+    adc strawberry_y_offset
     sta collision_b + AABB_MIN_Y
 
     clc
     lda strawberry_data + 2, x
     adc #(STRAWBERRY_AABB_OFFSET_Y + STRAWBERRY_AABB_HEIGHT)
+    clc
+    adc strawberry_y_offset
     sta collision_b + AABB_MAX_Y
 
     rts

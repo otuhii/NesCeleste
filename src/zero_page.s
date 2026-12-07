@@ -173,6 +173,13 @@ strawberry_anim_frame:
 strawberry_anim_timer:
     .res 1
 
+strawberry_y_offset:
+    .res 1
+strawberry_y_direction: ;moving up or down
+    .res 1
+strawberry_movement_timer:
+    .res 1
+
 
 ;;pause menu
 pause_menu:

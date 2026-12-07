@@ -2,6 +2,8 @@ initialize_strawberries:
     lda #0
     sta strawberry_anim_frame
     sta strawberry_anim_timer
+    sta strawberry_y_direction
+    sta strawberry_y_offset
 
     ldx #0
 
@@ -61,6 +63,23 @@ check_strawberry_collision:
         rts
 
 
+update_strawberries:
+    jsr update_strawberry_animation
+
+    inc strawberry_movement_timer
+
+    lda strawberry_movement_timer
+    cmp #STRAWBERRY_MOVEMENT_INTERVAL
+    bcc @done    
+
+    lda #0
+    sta strawberry_movement_timer
+
+    jsr update_strawberries_y_offset
+
+@done:
+    rts
+
 
 update_strawberry_animation:
     inc strawberry_anim_timer
@@ -84,6 +103,34 @@ update_strawberry_animation:
     @done:
         rts
 
+
+update_strawberries_y_offset:
+    lda strawberry_y_direction
+    beq @up 
+
+    @down:
+        inc strawberry_y_offset
+
+        lda strawberry_y_offset
+        cmp #STRAWBERRY_MAX_Y_OFFSET
+        bne @done
+
+        lda #0
+        sta strawberry_y_direction
+        jmp @done
+
+    @up:
+        dec strawberry_y_offset
+
+        lda strawberry_y_offset
+        cmp #STRAWBERRY_MIN_Y_OFFSET
+        bne @done
+
+        lda #1
+        sta strawberry_y_direction
+
+    @done:
+        rts
 
 
 
@@ -198,8 +245,12 @@ write_strawberry_oam:
 
     ;y positions
     lda strawberry_data + 2, x
+    clc
+    adc strawberry_y_offset
+
     sec
     sbc #1 ;sprites are rendered on next scanline
+
 
     sta OAM_BUFFER_RAM, y
     sta OAM_BUFFER_RAM + 4, y
