@@ -120,9 +120,9 @@ rts
 
 load_rom_data:
     ;loading initial game info from rom to zero page ram game_info, why do that? idk
-    lda initial_game_info + SPAWN_POSITION_X
+    lda #LVL_0_SPAWN_POS_X
     sta game_info + SPAWN_POSITION_X
-    lda initial_game_info + SPAWN_POSITION_Y
+    lda #LVL_0_SPAWN_POS_Y
     sta game_info + SPAWN_POSITION_Y
     jsr load_nametable
     rts 

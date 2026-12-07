@@ -176,24 +176,3 @@ level_nametable_info_1:
 level_nametable_info_2:
     .incbin "visual_data/test_nametables/nametables_level_2.bin"
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;;;               LEVELS               ;;;;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-construct_level_1:
-    lda #0
-    sta PPUMASK ; rendering of
-    inc current_level
-    jsr load_nametable
-    lda ppuctrl_copy
-    eor #%00000001 ; set current nametable back to first
-    sta PPUCTRL 
-    lda #%00011110
-    sta PPUMASK
-    lda #0
-    sta scroll + SCROLL_X_COPY
-    sta player + PLAYER_HIGH_X
-    lda #SPAWN_X_BUFFER
-    sta player + PLAYER_LOW_X
-    lda #LVL_1_SPAWN_POS_Y
-    sta player + PLAYER_Y
-    rts 
