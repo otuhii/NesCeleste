@@ -1,14 +1,14 @@
 pause_menu_update:
+    lda pause_menu + PAUSE_MENU_IO 
+    bne @menu_on
     lda current_frame_controller ; loads all of the current controller inputs
     tax ; stores copy in x
     and #%00100000 ; check if select is pressed
     beq @io_already_checked_statement ; if it was alredy pressed, it goes to already_pressed to change state
         lda pause_menu + ALREADY_PRESSED_SELECT  ; loads the already checked controller
         bne @io_already_checked_statement ; if it already checked if the select is pressed, skip, so that the pause menu does not flicker on and of every frame
-            lda pause_menu + PAUSE_MENU_IO 
-            eor #%00000001 ; if bit 0 of pause_menu_io = 1, it becomes 0, and if = 0, becomes 1. Turns the pause menu on or off
+            lda #1 
             sta pause_menu + PAUSE_MENU_IO   ; turns already checked controller into true
-            lda #01
             sta pause_menu + ALREADY_PRESSED_SELECT 
     @io_already_checked_statement:
         txa ; brings copy from x to a
@@ -16,9 +16,27 @@ pause_menu_update:
         bne @end ; if yes goes to end, if no, resets the already checked controller latch/boolian to 0 so that it can detect input again
             lda #0 
             sta pause_menu + ALREADY_PRESSED_SELECT ; resets the already_checked_state to 0 so that it can check again
+            jmp @end
+    @menu_on:
+    lda current_frame_controller 
+    tax 
+    and #%10000000
+    beq @check_if_a_pressed
+        lda pause_menu + ALREADY_PRESSED_A 
+        bne:+
+            lda #0
+            sta pause_menu + PAUSE_MENU_IO 
+            lda #1
+            sta pause_menu + ALREADY_PRESSED_A 
+        :
+    @check_if_a_pressed:
+    txa 
+    and #%10000000
+    beq @end
+        lda #0
+        sta pause_menu + ALREADY_PRESSED_A 
     @end:
         rts 
-
 
 main_pause_menu:
     lda current_frame_controller ; gets current controller input data

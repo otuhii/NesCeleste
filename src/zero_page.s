@@ -180,7 +180,7 @@ strawberry_movement_timer:
 
 ;;pause menu
 pause_menu:
-    .res 4
+    .res 5
 text_ptr:
     .res 2
 text_x:
