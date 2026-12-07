@@ -243,12 +243,12 @@ player_try_jump:
     and #BUTTON_A_MASK
     bne @done
 
+    lda wall_memory_frames
+    bne @wall_jump
+
     lda physics_flags
     and #%00001000
     beq @done ;if we are not allowed to jump we are done
-    
-    lda wall_memory_frames
-    bne @wall_jump
 
     jmp @jump 
 
