@@ -5,6 +5,7 @@ game_sfx:
 	.word @sfx_ntsc_jump        ; 0 - jump
 	.word @sfx_ntsc_death        ; 1 - death
 	.word @sfx_ntsc_dash     ; 2 - dash
+	.word @sfx_ntsc_strawberry     ; 3 - dash
 
 @sfx_ntsc_jump:
 	.byte $8a,$0b,$89,$3f,$01,$89,$35,$00
@@ -34,6 +35,17 @@ game_sfx:
 	.byte $87,$84,$89,$38,$01,$87,$93,$89,$37,$01,$86,$80,$89,$36,$02,$89
 	.byte $35,$01,$89,$34,$01,$89,$33,$02,$89,$32,$01,$89,$31,$01,$00
 
+@sfx_ntsc_strawberry:
+	.byte $8a,$03,$01,$8a,$00,$01,$8a,$0d,$89,$31,$01,$8a,$0c,$01,$8a,$09
+	.byte $01,$8a,$07,$01,$89,$32,$01,$8a,$06,$02,$89,$33,$03,$89,$34,$01
+	.byte $89,$35,$01,$89,$36,$01,$89,$37,$01,$89,$39,$01,$89,$3c,$01,$89
+	.byte $3f,$01,$89,$30,$01,$81,$5e,$82,$00,$80,$bb,$89,$3f,$01,$81,$59
+	.byte $80,$bf,$8a,$07,$89,$39,$01,$81,$54,$80,$bb,$8a,$09,$89,$36,$01
+	.byte $81,$4b,$80,$ba,$8a,$0b,$89,$33,$01,$81,$42,$80,$b8,$8a,$0e,$89
+	.byte $31,$01,$81,$38,$80,$b7,$8a,$01,$01,$8a,$02,$01,$8a,$03,$01,$80
+	.byte $b6,$03,$80,$b5,$02,$80,$b4,$05,$80,$b3,$02,$89,$f0,$02,$80,$b2
+	.byte $06,$80,$b1,$07,$00
+
 jump_sfx:
 	lda #0 ; loads correct sfx index
 	ldx #FAMISTUDIO_SFX_CH0 ; loads sfx to channel 0
@@ -46,5 +58,10 @@ death_sfx:
 
 dash_sfx:
 	lda #2 ; loads correct sfx index
+	ldx #FAMISTUDIO_SFX_CH1 ; loads sfx to channel 1
+	jmp famistudio_sfx_play ; plays the sfx
+
+strawberry_sfx:
+	lda #3 ; loads correct sfx index
 	ldx #FAMISTUDIO_SFX_CH1 ; loads sfx to channel 1
 	jmp famistudio_sfx_play ; plays the sfx

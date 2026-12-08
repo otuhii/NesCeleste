@@ -23,6 +23,15 @@ new_frame_starts:
 player: 
     .res 17
 
+score:
+    .res 3
+score_temp:   
+    .res 3
+score_dirty: 
+    .res 1
+score_digits:
+    .res 6
+
 ;;;;INPUT
 previous_frame_controller:
     .res 1

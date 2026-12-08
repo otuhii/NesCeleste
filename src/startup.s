@@ -283,6 +283,8 @@ sta PPUSCROLL ; stores y
 sta scroll + SCROLL_X_COPY
 sta scroll + SCROLL_Y_COPY
 
+jsr score_to_digits
+
 jsr initialize_player
 
 jsr initialize_pickups
