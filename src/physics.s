@@ -40,7 +40,7 @@ update_player_physics:
     @skip_jump:;after we are done with dash and if we need to skip it we continue with normal physics
     
 
-
+    jsr jump_elapsed_frames_increment
     jsr move_player_horizontal
     jsr resolve_horizontal_env_collisions ;using nametable index check from collision table in rom_data, 
                                             ;2 bit per cell for fell possible variants of the cell
@@ -82,7 +82,7 @@ calculate_dash_direction:
     lda current_frame_controller
     and #BUTTON_UP_MASK
     beq @checkDown       ; Skip if Up is not pressed
-    lda #$fc
+    lda #DASH_VELOCITY_NEGATIVE
     sta player + PLAYER_VELOCITY_Y        ; Load target variable
     lda physics_flags
     ora #%00000001
@@ -93,7 +93,7 @@ calculate_dash_direction:
     lda current_frame_controller
     and #BUTTON_DOWN_MASK
     beq @checkLeft       ; Skip if Down is not pressed
-    lda #$04
+    lda #DASH_VELOCITY_POSITIVE
     sta player + PLAYER_VELOCITY_Y        ; Load target variable
     lda physics_flags
     ora #%00000001
@@ -104,7 +104,7 @@ calculate_dash_direction:
     lda current_frame_controller
     and #BUTTON_LEFT_MASK
     beq @checkRight      ; Skip if Left is not pressed
-    lda #$fc
+    lda #DASH_VELOCITY_NEGATIVE
     sta player + PLAYER_VELOCITY_X
     lda physics_flags
     ora #%00000001
@@ -116,7 +116,7 @@ calculate_dash_direction:
     lda current_frame_controller
     and #BUTTON_RIGHT_MASK
     beq @turn_off_dash_availability_flag        ; Skip if Right is not pressed
-    lda #$04
+    lda #DASH_VELOCITY_POSITIVE
     sta player + PLAYER_VELOCITY_X
     lda physics_flags
     ora #%00000001
@@ -173,11 +173,11 @@ update_player_dash:
     bne @left_dash
 
     ;this is the right dash
-    lda #$04
+    lda #DASH_VELOCITY_POSITIVE
     jmp @store_dash_velocity
 
 @left_dash:;there is only one other direction now so we can just assume it is left if it is not right
-    lda #$fc; -4 in twos complement
+    lda #DASH_VELOCITY_NEGATIVE
 
 @store_dash_velocity:;then we put it in player velocity x so it will be calculated later in code
     sta player + PLAYER_VELOCITY_X
@@ -220,12 +220,12 @@ update_player_velocity:
         @left: 
             jsr set_player_starting_walk_frames
             jsr calculate_starting_walk_frames
-            lda #$FF ;-1 in two's complement
+            lda #$Fe ;-1 in two's complement
             jmp @store_velocity
         @right:
             jsr set_player_starting_walk_frames
             jsr calculate_starting_walk_frames
-            lda #$01
+            lda #$02
 
         @store_velocity:
             sta player+PLAYER_VELOCITY_X
@@ -348,7 +348,6 @@ player_apply_jump_acc:
     and #BUTTON_A_MASK
     beq @stop_acc
 
-    inc jump_elapsed_frames
 
     lda player + PLAYER_VELOCITY_Y
     clc
@@ -378,7 +377,7 @@ player_apply_gravity:
     beq @change_dashing_speed_to_falling_speed 
 
     lda player + PLAYER_VELOCITY_Y
-    cmp #$04
+    cmp #DASH_VELOCITY_POSITIVE
     beq @change_dashing_speed_to_falling_speed 
 
     ;normal gravity application
@@ -406,11 +405,11 @@ move_player_horizontal:
 
     ;we need to check if we are idle dashing then we shouldnt be able to skip calculations
     lda player + PLAYER_VELOCITY_X
-    cmp #$fc;dashing velocity left
+    cmp #DASH_VELOCITY_NEGATIVE;dashing velocity left
     beq @normal_case
 
     lda player + PLAYER_VELOCITY_X
-    cmp #$04;dashing velocity right
+    cmp #DASH_VELOCITY_POSITIVE;dashing velocity right
     beq @normal_case
 
     ;skips the movement calculation if frame counter is even
@@ -455,10 +454,10 @@ adjust_dash_diagonal_velocity_left:;checks if we already are dashing in vertical
     cmp #$00;if the y velocity is 0 then we are not dashing in vertical so we dont need to change it
     beq @done
 
-    cmp #$fc;upward dash velocity
+    cmp #DASH_VELOCITY_NEGATIVE;upward dash velocity
     beq @up
 
-    cmp #$04;downward dash velocity
+    cmp #DASH_VELOCITY_POSITIVE;downward dash velocity
     beq @down
 
     lda #$00
@@ -466,16 +465,16 @@ adjust_dash_diagonal_velocity_left:;checks if we already are dashing in vertical
     rts
 
     @up:
-        lda #$fd
+        lda #$fe
         sta player + PLAYER_VELOCITY_Y
-        lda #$fd
+        lda #$fe
         sta player + PLAYER_VELOCITY_X
         rts
 
     @down:
-        lda #$03
+        lda #$02
         sta player + PLAYER_VELOCITY_Y
-        lda #$fd
+        lda #$fe
         sta player + PLAYER_VELOCITY_X
         rts
 
@@ -487,10 +486,10 @@ adjust_dash_diagonal_velocity_right:;checks if we already are dashing in vertica
     cmp #$00;if the y velocity is 0 then we are not dashing in vertical so we dont need to change it
     beq @done
 
-    cmp #$fc;upward dash velocity
+    cmp #DASH_VELOCITY_NEGATIVE;upward dash velocity
     beq @up
 
-    cmp #$04;downward dash velocity
+    cmp #DASH_VELOCITY_POSITIVE;downward dash velocity
     beq @down
 
     lda #$00
@@ -498,16 +497,16 @@ adjust_dash_diagonal_velocity_right:;checks if we already are dashing in vertica
     rts
 
     @up:
-        lda #$fd
+        lda #$fe
         sta player + PLAYER_VELOCITY_Y
-        lda #$03
+        lda #$02
         sta player + PLAYER_VELOCITY_X
         rts
 
     @down:
-        lda #$03
+        lda #$02
         sta player + PLAYER_VELOCITY_Y
-        lda #$03
+        lda #$02
         sta player + PLAYER_VELOCITY_X
         rts
 
@@ -669,4 +668,26 @@ update_grounded_flags:
         lda physics_flags
         and #%00110111
         sta physics_flags
+        rts
+
+jump_elapsed_frames_increment:
+    lda physics_flags
+    and #%00000100
+    beq @done 
+
+    lda jump_elapsed_frames
+    beq @done ;
+
+    lda jump_elapsed_frames
+    cmp #MAX_JUMP_ACC_FRAME
+    beq @stop_acc
+
+    inc jump_elapsed_frames
+
+    rts
+
+    @stop_acc:
+        lda #0
+        sta jump_elapsed_frames
+    @done:
         rts
