@@ -91,45 +91,87 @@ get_collision_tile_type:
     @first_page:
         txa 
         and #%00100000
-        bne @first_table1
+        bne @first_table1 
 
-        lda current_level 
+        lda current_level
+        bne:+
+            lda level_collision_info_0_table_0, y ; adding our y * 16 + int(x/2) offset to our table so we get byte that includes our desired tile
+            jmp @decode
+        :
+        lda current_level
+        cmp #1
         bne:+
             lda level_collision_info_1_table_0, y ; adding our y * 16 + int(x/2) offset to our table so we get byte that includes our desired tile
             jmp @decode
         :
-        lda level_collision_info_2_table_0, y ; adding our y * 16 + int(x/2) offset to our table so we get byte that includes our desired tile
-        jmp @decode
+        lda current_level
+        cmp #2
+        bne :+
+            lda level_collision_info_2_table_0, y ; adding our y * 16 + int(x/2) offset to our table so we get byte that includes our desired tile
+            jmp @decode
+        :
         
         @first_table1:
             lda current_level 
             bne:+
+                lda level_collision_info_0_table_1, y
+                jmp @decode
+            :
+            lda current_level
+            cmp #1
+            bne:+
                 lda level_collision_info_1_table_1, y
                 jmp @decode
             :
-            lda level_collision_info_2_table_1, y
-            jmp @decode
+            lda current_level
+            cmp #2
+            bne :+
+                lda level_collision_info_2_table_1, y
+                jmp @decode
+            :
+            
 
     @second_page:
         txa 
         and #%00100000
         bne @second_table1
 
+        lda current_level
+        bne:+ ;lvl 1 collision nametable 2
+            lda level_collision_info_0_table_0+256, y ; adding our y * 16 + int(x/2) offset to our table so we get byte that includes our desired tile
+            jmp @decode
+        :
         lda current_level 
-        bne:+
+        cmp #1
+        bne:+ ; lvl 2 collision nametable 2
             lda level_collision_info_1_table_0+256, y ; adding our y * 16 + int(x/2) offset to our table so we get byte that includes our desired tile
             jmp @decode
         :
-        lda level_collision_info_2_table_0+256, y ; adding our y * 16 + int(x/2) offset to our table so we get byte that includes our desired tile
-        jmp @decode
+        lda current_level
+        cmp #2
+        bne :+ ; lvl 3 collision nametable 2
+            lda level_collision_info_2_table_0+256, y ; adding our y * 16 + int(x/2) offset to our table so we get byte that includes our desired tile
+            jmp @decode
+        :
         
         @second_table1:
             lda current_level 
             bne:+
+                lda level_collision_info_0_table_1+256, y
+                jmp @decode
+            :
+            lda current_level
+            cmp #1
+            bne:+
                 lda level_collision_info_1_table_1+256, y
                 jmp @decode
             :
-            lda level_collision_info_2_table_1+256, y
+            lda current_level
+            cmp #2
+            bne :+
+                lda level_collision_info_2_table_1+256, y
+                jmp @decode
+            :
         
     @decode:
         sta collision_packed_byte ;byte contains values for 2 tiles

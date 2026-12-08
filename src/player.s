@@ -87,6 +87,7 @@ update_player_dead:
     sta scroll + SCROLL_Y_COPY
     @skip:
     jsr initialize_player
+    jsr intiialize_shards
 
     lda #0
     sta death_orb_timer

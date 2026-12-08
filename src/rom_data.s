@@ -148,17 +148,23 @@ collision_table_0:
 collision_table_1:
     .incbin "visual_data/level_info/collisions.bin", 480, 480
 
-level_collision_info_1_table_0:
+level_collision_info_0_table_0:
     .incbin "visual_data/test_nametables/collisions_level_1.bin", 0, 480
 
-level_collision_info_1_table_1:
+level_collision_info_0_table_1:
     .incbin "visual_data/test_nametables/collisions_level_1.bin", 480, 480
 
-level_collision_info_2_table_0:
+level_collision_info_1_table_0:
     .incbin "visual_data/test_nametables/collisions_level_2.bin", 0, 480
 
-level_collision_info_2_table_1:
+level_collision_info_1_table_1:
     .incbin "visual_data/test_nametables/collisions_level_2.bin", 480, 480
+
+level_collision_info_2_table_0:
+    .incbin "visual_data/test_nametables/collisions_level_3.bin", 0, 480
+
+level_collision_info_2_table_1:
+    .incbin "visual_data/test_nametables/collisions_level_3.bin", 480, 480
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;;           NAMETABLES               ;;;;
@@ -170,11 +176,14 @@ initial_nametable_info:
 title_screen_nametable_info:
     .incbin "visual_data/title_screen_nametables.bin"
         
-level_nametable_info_1:
+level_nametable_info_0:
     .incbin "visual_data/test_nametables/nametables_level_1.bin"
 
-level_nametable_info_2:
+level_nametable_info_1:
     .incbin "visual_data/test_nametables/nametables_level_2.bin"
+
+level_nametable_info_2:
+    .incbin "visual_data/test_nametables/nametables_level_3.bin"
 
 
 
@@ -189,8 +198,8 @@ level_nametable_info_2:
 
 ;expands to .byte $highX, $lowX, $Y, $level_info
 strawberry_data:
-    STRAWBERRY $0080, $60, 0
-    STRAWBERRY $0080, $60, 1
+    STRAWBERRY $0194, $50, 0
+    STRAWBERRY $0156, $28, 1
 
 strawberry_animation_frames:
     .byte TILE_STRAWBERRY_0_TL, TILE_STRAWBERRY_0_TR
@@ -212,7 +221,12 @@ strawberry_animation_frames:
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 shard_data:
-    SHARD $0030, $a0, 0
+    SHARD $00C2, $7A, 1
+    SHARD $012F, $28, 1
+    SHARD $0080, $16, 2
+    SHARD $0168, $22, 2
+    SHARD $01A0, $22, 2
+
 
 shard_animation_frames:
     .byte TILE_SHARD_0_TL, TILE_SHARD_0_TR
