@@ -139,14 +139,23 @@ load_nametable:
     ldx #$00
 
     ;setting up zero page pointer to current write page
-        lda current_level
+    lda current_level
+    bne:+
+        lda #<level_nametable_info_0
+        sta nametable_read_ptr
+        lda #>level_nametable_info_0
+        sta nametable_read_ptr+1
+    :
+    lda current_level ; for readabilty
+    cmp #1
     bne:+
         lda #<level_nametable_info_1
         sta nametable_read_ptr
         lda #>level_nametable_info_1
         sta nametable_read_ptr+1
     :
-    cmp #1
+    lda current_level
+    cmp #2
     bne:+
         lda #<level_nametable_info_2
         sta nametable_read_ptr
