@@ -308,7 +308,6 @@ player_try_jump:
 
     @jump:
         jsr jump_sfx
-
         lda #JUMP_VELOCITY
         sta player + PLAYER_VELOCITY_Y
 

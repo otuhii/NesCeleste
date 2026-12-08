@@ -39,6 +39,7 @@
 .include "player.s"
 .include "physics.s"
 .include "input_handling.s"
+.include "score.s"
 .include "scrolling.s"
 .include "pause_menu.s"
 .include "levels.s"
@@ -57,6 +58,7 @@ main_loop:
 
     jsr update_pickups
     jsr draw_pickups
+    jsr draw_score_sprites
 
     lda player + PLAYER_FLAGS
     and #%00000100

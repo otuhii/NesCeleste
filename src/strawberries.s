@@ -21,7 +21,6 @@ initialize_strawberries:
     @done:
         rts
 
-
 check_strawberry_collision:
     jsr load_player_aabb
 
@@ -49,6 +48,11 @@ check_strawberry_collision:
 
         lda #1
         sta strawberry_collected, y
+        jsr strawberry_sfx
+        jsr add_score
+        jsr score_to_digits
+        lda #1
+        sta score_dirty
     @next:
         iny
 
