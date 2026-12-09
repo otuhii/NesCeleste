@@ -151,7 +151,7 @@ update_player_dash:
     lda #$01
     sta dash_elapsed_frames;westart the dash so we set the timer to 1
     jsr dash_sfx
-    jsr start_horizontal_shake
+    ;jsr start_horizontal_shake
     jsr read_controller_dash;we check if we are dashing with direction and then put the velocity in 
     lda physics_flags
     and #%00000001
