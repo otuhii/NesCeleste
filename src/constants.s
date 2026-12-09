@@ -21,7 +21,7 @@ PLAYER_AABB_MIN_X       = 12
 PLAYER_AABB_MIN_Y       = 13
 PLAYER_AABB_MAX_X       = 14
 PLAYER_AABB_MAX_Y       = 15
-PLAYER_OLD_VELOCITY_X_COPY = 16
+PLAYER_LOW_X_LAST_FRAME = 16
 ;0      0       0       0       0       0       0       0
 ;                                     dead   grounded   facing dir: 
 ;                                     flag     flag        1 - facing left 
@@ -89,21 +89,32 @@ SPAWN_POSITION_X = 0
 SPAWN_POSITION_Y = 1
 SPAWN_POSITION_HIGH_X = 2
 
+;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;;;;;;level 0;;;;;;;;;
+;;;;;;;;;;;;;;;;;;;;;;;;
 LVL_0_SPAWN_POS_X = 20
 LVL_0_SPAWN_POS_Y = 210
 LVL_0_RETURN_POS_X = 230
-LVL_0_RETURN_POS_Y = 210
+LVL_0_RETURN_POS_Y = 194
+;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;;;;;;level 1;;;;;;;;;
+;;;;;;;;;;;;;;;;;;;;;;;;
 LVL_1_SPAWN_POS_X = 5
-LVL_1_SPAWN_POS_Y = 210
+LVL_1_SPAWN_POS_Y = 194
 LVL_1_RETURN_POS_X = 230
-LVL_1_RETURN_POS_Y = 130
+LVL_1_RETURN_POS_Y = 125
+;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;;;;;;level 2;;;;;;;;;
+;;;;;;;;;;;;;;;;;;;;;;;;
 LVL_2_SPAWN_POS_X = 5
-LVL_2_SPAWN_POS_Y = 130
+LVL_2_SPAWN_POS_Y = 125
 LVL_2_RETURN_POS_X = 230
-LVL_2_RETURN_POS_Y = 48
+LVL_2_RETURN_POS_Y = 20
+;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;;;;;level 3;;;;;;;;;
+;;;;;;;;;;;;;;;;;;;;;;;;
+LVL_3_SPAWN_POS_X = 5
+LVL_3_SPAWN_POS_Y = 20
 
 
 OAM_PAGE = $02
@@ -202,7 +213,7 @@ STRAWBERRY_AABB_OFFSET_Y = 2
 STRAWBERRY_AABB_WIDTH  = 12
 STRAWBERRY_AABB_HEIGHT = 12
 
-STRAWBERRY_COUNT = 2
+STRAWBERRY_COUNT = 4
 OAM_STRAWBERRY_POSITION = OAM_PAUSE_MENU_START + 16 * 4
 
 STRAWBERRY_OAM_ATTRIBUTE = %00000001
@@ -221,7 +232,7 @@ STRAWBERRY_MOVEMENT_INTERVAL = 5
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;        DASH SHARDS       ;;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-SHARDS_COUNT = 5
+SHARDS_COUNT = 9
 OAM_SHARD_POSITION = OAM_STRAWBERRY_POSITION + STRAWBERRY_MAX_VISIBLE * 16
 
 SHARDS_ANIM_DURATION = 10

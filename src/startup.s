@@ -146,7 +146,6 @@ load_nametable:
         lda #>level_nametable_info_0
         sta nametable_read_ptr+1
     :
-    lda current_level ; for readabilty
     cmp #1
     bne:+
         lda #<level_nametable_info_1
@@ -154,7 +153,6 @@ load_nametable:
         lda #>level_nametable_info_1
         sta nametable_read_ptr+1
     :
-    lda current_level
     cmp #2
     bne:+
         lda #<level_nametable_info_2

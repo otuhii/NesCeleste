@@ -142,49 +142,48 @@ snow_particle_phase:
 ;;;;;;;;;       COLLISION DATA          ;;;;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-collision_table_0:
-    .incbin "visual_data/level_info/collisions.bin", 0, 480
-
-collision_table_1:
-    .incbin "visual_data/level_info/collisions.bin", 480, 480
-
 level_collision_info_0_table_0:
-    .incbin "visual_data/test_nametables/collisions_level_1.bin", 0, 480
+    .incbin "visual_data/level_info/collisions_level_1.bin", 0, 480
 
 level_collision_info_0_table_1:
-    .incbin "visual_data/test_nametables/collisions_level_1.bin", 480, 480
+    .incbin "visual_data/level_info/collisions_level_1.bin", 480, 480
 
 level_collision_info_1_table_0:
-    .incbin "visual_data/test_nametables/collisions_level_2.bin", 0, 480
+    .incbin "visual_data/level_info/collisions_level_2.bin", 0, 480
 
 level_collision_info_1_table_1:
-    .incbin "visual_data/test_nametables/collisions_level_2.bin", 480, 480
+    .incbin "visual_data/level_info/collisions_level_2.bin", 480, 480
 
 level_collision_info_2_table_0:
-    .incbin "visual_data/test_nametables/collisions_level_3.bin", 0, 480
+    .incbin "visual_data/level_info/collisions_level_3.bin", 0, 480
 
 level_collision_info_2_table_1:
-    .incbin "visual_data/test_nametables/collisions_level_3.bin", 480, 480
+    .incbin "visual_data/level_info/collisions_level_3.bin", 480, 480
+
+level_collision_info_3_table_0:
+    .incbin "visual_data/level_info/collisions_level_4.bin", 0, 480
+
+level_collision_info_3_table_1:
+    .incbin "visual_data/level_info/collisions_level_4.bin", 480, 480
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;;           NAMETABLES               ;;;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-initial_nametable_info:
-    .incbin "visual_data/level_info/nametables.bin"
-    
+   
 title_screen_nametable_info:
     .incbin "visual_data/title_screen_nametables.bin"
         
 level_nametable_info_0:
-    .incbin "visual_data/test_nametables/nametables_level_1.bin"
+    .incbin "visual_data/level_info/nametables_level_1.bin"
 
 level_nametable_info_1:
-    .incbin "visual_data/test_nametables/nametables_level_2.bin"
+    .incbin "visual_data/level_info/nametables_level_2.bin"
 
 level_nametable_info_2:
-    .incbin "visual_data/test_nametables/nametables_level_3.bin"
+    .incbin "visual_data/level_info/nametables_level_3.bin"
 
+level_nametable_info_3:
+    .incbin "visual_data/level_info/nametables_level_4.bin"
 
 
 
@@ -198,8 +197,10 @@ level_nametable_info_2:
 
 ;expands to .byte $highX, $lowX, $Y, $level_info
 strawberry_data:
-    STRAWBERRY $0194, $50, 0
+    STRAWBERRY $01A5, $50, 0
     STRAWBERRY $0156, $28, 1
+    ;STRAWBERRY $0029, $19, 2 ; enable after the fix for third strawberry
+    ;STRAWBERRY $0018, $C8, 3 ; enable after the fix for strawberries
 
 strawberry_animation_frames:
     .byte TILE_STRAWBERRY_0_TL, TILE_STRAWBERRY_0_TR
@@ -224,8 +225,12 @@ shard_data:
     SHARD $00C2, $7A, 1
     SHARD $012F, $28, 1
     SHARD $0080, $16, 2
-    SHARD $0168, $22, 2
-    SHARD $01A0, $22, 2
+    SHARD $0159, $22, 2
+    SHARD $018F, $22, 2
+    SHARD $0150, $21, 3
+    SHARD $0183, $57, 3
+    SHARD $008B, $9E, 3
+    SHARD $005E, $B4, 3 
 
 
 shard_animation_frames:

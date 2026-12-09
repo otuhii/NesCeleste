@@ -224,6 +224,7 @@ resolve_vertical_env_collisions:
     lda #$0
     sta player + PLAYER_VELOCITY_Y
 
+    sta wall_memory_frames ; if the player is on ground, the extra frames for wall jump are set to 0
 
     lda player + PLAYER_FLAGS
     ora #%00000010 ;grounded flag

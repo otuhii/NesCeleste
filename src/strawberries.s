@@ -44,7 +44,7 @@ check_strawberry_collision:
 
         jsr check_aabb_collision
 
-        beq @next; if 0 -> next strawberry
+        beq @next ; if 0 -> next strawberry
 
         lda #1
         sta strawberry_collected, y

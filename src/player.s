@@ -111,11 +111,6 @@ update_player:
     jsr select_player_animation
     jsr select_player_hair_animation
 
-
-    lda player + PLAYER_VELOCITY_X 
-    beq @done
-        sta player + PLAYER_OLD_VELOCITY_X_COPY 
-    @done:
     rts
 
 

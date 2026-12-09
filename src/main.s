@@ -50,11 +50,25 @@ main_loop:
     jsr change_level
     jsr famistudio_update
 
+    lda current_level
+    cmp #1
+    bne :+
+        jsr hide_snow
+        jmp @skip_snow_draw
+    :
+    lda current_level
+    cmp #2
+    bne :+
+        jsr hide_snow
+        jmp @skip_snow_draw
+    :
+
     lda #SHOW_SNOW ; if this macro is not set, we are not initializing and later drawing the snow
     beq :+
         jsr update_snow
         jsr draw_snow
     : 
+    @skip_snow_draw:
 
     jsr update_pickups
     jsr draw_pickups
