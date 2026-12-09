@@ -5,6 +5,13 @@ project(nesGame NONE)
 find_program(CA65 ca65 REQUIRED)
 find_program(LD65 ld65 REQUIRED)
 
+set(DEBUG ON)
+
+
+
+
+
+
 
 set(OBJECT_DIR
     ${CMAKE_BINARY_DIR}/obj
@@ -31,22 +38,37 @@ set(OBJECT
     ${OBJECT_DIR}/main.o
 )
 
-set(ROM
-    ${CMAKE_HOME_DIRECTORY}/celeste.nes
-)
-
 set(MAP
-    ${DEBUG_OUTPUT_DIR}/game.map.txt
+    ${DEBUG_OUTPUT_DIR}/celeste.map.txt
 )
 
 set(LABELS
-    ${DEBUG_OUTPUT_DIR}/game.labels.txt
+    ${DEBUG_OUTPUT_DIR}/celeste.labels.txt
 )
 
-set(DEBUG
-    ${DEBUG_OUTPUT_DIR}/game.dbg
+set(DEBUG_FILE
+    ${DEBUG_OUTPUT_DIR}/celeste.dbg
 )
 
+
+
+if (DEBUG)
+    set (ROM 
+        ${DEBUG_OUTPUT_DIR}/celeste.nes
+    )
+    set (LINK_COMMENT 
+        "Output files in ${DEBUG_OUTPUT_DIR}"
+    )
+
+else()
+    set(ROM
+        ${CMAKE_HOME_DIRECTORY}/celeste.nes
+    )
+
+    set (LINK_COMMENT
+        "Output files in current directory"
+    )
+endif()
 
 
 
@@ -71,7 +93,7 @@ add_custom_command(
     BYPRODUCTS
         ${MAP}
         ${LABELS}
-        ${DEBUG}
+        ${DEBUG_FILE}
 
     COMMAND
         ${LD65}
@@ -80,13 +102,13 @@ add_custom_command(
         -o ${ROM}
         -m ${MAP}
         -Ln ${LABELS}
-        --dbgfile ${DEBUG}
+        --dbgfile ${DEBUG_FILE}
 
     DEPENDS
         ${OBJECT}
         ${MEMORY_LAYOUT}
 
-    COMMENT "Linking celeste.nes"
+    COMMENT "${LINK_COMMENT}"
 )
 
 add_custom_target(

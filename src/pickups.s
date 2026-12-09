@@ -16,8 +16,8 @@ check_player_pickup_collisions:
 
 update_pickups:
     jsr update_strawberries
-    jsr update_shard_animation
     jsr update_reset_shard_timer
+    jsr update_shard_animation
 
     rts
 

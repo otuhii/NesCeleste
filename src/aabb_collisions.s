@@ -142,13 +142,14 @@ load_shard_aabb:
     adc #0
     sta collision_b + AABB_MIN_X_HIGH
 
+    clc
     lda shard_data, x
     adc #(SHARD_AABB_OFFSET_X + SHARD_AABB_WIDTH)
     sta collision_b + AABB_MAX_X_LOW
 
     lda shard_data + 1, x
     adc #0
-    sta collision_b + AABB_MIN_X_HIGH
+    sta collision_b + AABB_MAX_X_HIGH
 
     ;y
     clc

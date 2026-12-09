@@ -52,6 +52,7 @@ check_shard_collision:
         tya 
         pha ;preserve y
         asl
+        tay
 
         lda #>SHARD_RENEWAL_DURATION
         sta shards_renewal_timer, y
@@ -83,7 +84,7 @@ update_reset_shard_timer:
         beq @done
 
         lda shards_collected, y
-        beq @done
+        beq @next
 
         jsr update_shard_timer 
 
@@ -100,7 +101,8 @@ update_reset_shard_timer:
         iny
         tya
         asl ;2 byte offset needed for the timers
-        txa
+        tax
+        jmp @loop
 
     @done:
         rts
