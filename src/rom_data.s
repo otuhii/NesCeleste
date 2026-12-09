@@ -199,8 +199,8 @@ level_nametable_info_3:
 strawberry_data:
     STRAWBERRY $01A5, $50, 0
     STRAWBERRY $0156, $28, 1
-    ;STRAWBERRY $0029, $19, 2 ; enable after the fix for third strawberry
-    ;STRAWBERRY $0018, $C8, 3 ; enable after the fix for strawberries
+    STRAWBERRY $0029, $19, 2 ; enable after the fix for third strawberry
+    STRAWBERRY $0018, $C8, 3 ; enable after the fix for strawberries
 
 strawberry_animation_frames:
     .byte TILE_STRAWBERRY_0_TL, TILE_STRAWBERRY_0_TR

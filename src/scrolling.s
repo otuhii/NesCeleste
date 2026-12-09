@@ -5,8 +5,8 @@ update_scroll: ; very cool new version of scroller
         cmp #SCROLL_THRESHOLD ; compare with the set threshold (128) (distance between player and threshold)
         bcc @at_complete_left ; if carry clear, that means a < m, player_x < therhsold, so the camera is set to #0
         sec 
-        sbc #SCROLL_THRESHOLD  ; the distance between player and threshold - the thershold.x gives the camera .x coordinate
-        sta scroll + SCROLL_X_COPY ; store the new camera position (it is positive, because of the bcc check erlier)
+        sbc #SCROLL_THRESHOLD  ; player_x - scroll_threshold = camera.x
+        sta scroll + SCROLL_X_COPY ; store the new camera position
         jmp @end
     : ; if the high byte is not 0, then the player is in nametable 2
         lda player + PLAYER_LOW_X ; load the players location within nametable 2
@@ -15,7 +15,7 @@ update_scroll: ; very cool new version of scroller
         clc 
         adc #255 ; add 255 to distance because this is the 2 nametable, so everything is 255 pixels offseted to the right
         sec 
-        sbc #SCROLL_THRESHOLD ; take the distance between player and threshold and subtract with the threshold.x to get the camera.x pos
+        sbc #SCROLL_THRESHOLD ; player_x + 255 - threshold = camera_x
         sta scroll + SCROLL_X_COPY ; store the camera position
         jmp @end
 
