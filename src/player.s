@@ -62,6 +62,8 @@ player_dead:
     jsr spawn_death_orbs
     jsr hide_player_oam
 
+    jsr start_general_shake
+
     @done:
         rts
 

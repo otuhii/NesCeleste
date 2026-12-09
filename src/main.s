@@ -34,6 +34,7 @@
 
 .segment "CODE"
 
+.include "screen_shake.s"
 .include "pickups.s"
 .include "snow_particles.s"
 .include "player.s"
@@ -49,6 +50,7 @@ main_loop:
     jsr wait_for_frame ; uppdating everything once per frame
     jsr change_level
     jsr famistudio_update
+    jsr update_shake
 
     lda current_level
     cmp #1
@@ -88,7 +90,6 @@ main_loop:
         jsr draw_pause_menu ; draws the text for the menu
 
         jsr draw_player ; draws player
-
 
         lda pause_menu + PAUSE_MENU_IO ; loads current check value
         and #$01 ; checks if the pause button pressed

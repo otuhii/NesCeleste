@@ -294,6 +294,8 @@ jsr score_to_digits
 
 jsr initialize_player
 
+jsr initialize_screen_shake
+
 jsr initialize_pickups
 
 lda #$00

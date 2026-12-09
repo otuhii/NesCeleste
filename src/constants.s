@@ -251,6 +251,20 @@ SHARD_RENEWAL_DURATION = 300
 
 
 
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;    SCREEN SHAKE       ;;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+NO_SHAKE = 0
+SHAKE_HORIZONTAL = 1
+SHAKE_GENERAL = 2
+
+SHAKE_FREQUENCY = 2
+SHAKE_OFFSET_COUNT = 9
+
+
+
+
+
 ;;;;;;;;;;;;;;;;;;;;;
 ;       SYSTEM      ;
 ;;;;;;;;;;;;;;;;;;;;;

@@ -155,10 +155,6 @@ resolve_vertical_env_collisions:
     ;checking only two either two on top or two on bottom points
     ;but we need to check every index between those two points
     ;because 
-    ;Environment tiles (8 pixels each):
-    ;|  Tile 0  |  Tile 1  |  Tile 2  |
-    ;      [------ Player ------]
-    ;          12 pixels wide
     lda player + PLAYER_LOW_X
     clc
     adc player + PLAYER_AABB_MIN_X

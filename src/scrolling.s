@@ -35,8 +35,55 @@ update_scroll: ; very cool new version of scroller
 
 write_scroll:
     lda $2002 ; resets the ppuscroll latch to 0 so that the x value is written to x
-    lda scroll + SCROLL_X_COPY
-    sta PPUSCROLL ;stores x and y into ppuscroll and copies it
-    lda scroll + SCROLL_Y_COPY
-    sta PPUSCROLL 
+
+    ;screen shake overflows and underflows so we need 
+    ;to clamp the values for scroll after we add shake offsets
+    ;horizontall scroll
+    lda current_x_offset
+    bmi @negative_x_shake
+    clc
+    adc scroll + SCROLL_X_COPY
+    bcc @write_x ;if didn't overflow straight to write
+
+    lda #255 ;otherwise we just clamp it to 255
+    jmp @write_x
+    
+    @negative_x_shake:
+        clc
+        adc scroll + SCROLL_X_COPY
+        bcs @write_x ;if didn't underflow
+
+        lda #0 ; otherwise just clamp it to 0
+
+    @write_x:
+        sta PPUSCROLL
+
+    
+
+    
+    lda current_y_offset
+    bmi @negative_y
+
+    clc
+    adc scroll + SCROLL_Y_COPY
+    bcs @clamp_y_max ;addition overflowed past 255 thus we can't just check if it is smaller than 240
+
+    cmp #240 ;check if overflow, y is in range 0;239 thus check against 240
+    bcc @write_y
+
+    @clamp_y_max:
+        lda #239 
+        jmp @write_y
+
+    @negative_y:
+        clc
+        adc scroll + SCROLL_Y_COPY
+        bcs @write_y ;didn't underflow
+
+        lda #0 ;clamp to 0 if did
+
+
+    @write_y:  
+        sta PPUSCROLL
+
     rts

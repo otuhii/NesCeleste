@@ -17,6 +17,9 @@ initialize_snow:
 
     rts
 
+
+
+
 draw_snow:
     ldx #0
     @loop:

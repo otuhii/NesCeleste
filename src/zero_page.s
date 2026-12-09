@@ -204,7 +204,7 @@ strawberry_movement_timer:
 shards_collected:
     .res SHARDS_COUNT
 shards_renewal_timer: ; 0 is high byte and 1 is low byte
-    .res SHARDS_COUNT*2 ;16 bit counter for every shard
+    .res (SHARDS_COUNT*2) ;16 bit counter for every shard
 next_draw_shard_oam_addr:
     .res 1
 shard_screen_x:
@@ -216,6 +216,28 @@ shards_anim_timer:
 is_current_shard_collected:
     .res 1
 
+
+
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;    SCREEN SHAKE       ;;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+shake_mode:
+    .res 1
+shake_offset_switch_timer:
+    .res 1
+current_offset_index: ;index to the rom values
+    .res 1
+current_x_offset:
+    .res 1
+current_y_offset:
+    .res 1
+
+
+
+
+
+    
 
 
 ;;pause menu

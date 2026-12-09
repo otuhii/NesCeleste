@@ -245,3 +245,14 @@ shard_animation_frames:
     
     .byte TILE_SHARD_3_TL, TILE_SHARD_3_TR
     .byte TILE_SHARD_3_BL, TILE_SHARD_3_BR
+
+
+
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;    SCREEN SHAKE       ;;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+shake_x_offsets:
+    .byte $04, $FC, $03, $FD, $02, $FE, $01, $FF, $00       ;4, -4, 3, -3, 2, -2, 1, -1, 0
+shake_y_offsets:
+    .byte $FE, $02, $01, $FE, $FF, $01, $00, $00, $00       ;-2, 2, 1, -2, -1, 1, 0, 0, 0
