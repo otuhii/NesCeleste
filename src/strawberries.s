@@ -52,7 +52,7 @@ check_strawberry_collision:
         jsr add_score
         jsr score_to_digits
         lda #1
-        sta score_dirty
+        sta score_redraw_check
     @next:
         iny
 

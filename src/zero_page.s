@@ -27,7 +27,7 @@ score:
     .res 3
 score_temp:   
     .res 3
-score_dirty: 
+score_redraw_check: 
     .res 1
 score_digits:
     .res 6

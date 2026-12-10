@@ -62,6 +62,8 @@ check_shard_collision:
         pla
         tay
 
+        jsr shard_sfx
+
     @next:
         iny 
         tya
