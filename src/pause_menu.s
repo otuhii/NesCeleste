@@ -24,15 +24,17 @@ pause_menu_update:
     beq @check_if_a_pressed
         lda pause_menu + ALREADY_PRESSED_A 
         bne:+
-            lda #0
-            sta pause_menu + PAUSE_MENU_IO 
+            
             lda #1
             sta pause_menu + ALREADY_PRESSED_A 
+            jmp @end
         :
     @check_if_a_pressed:
     txa 
     and #%10000000
     beq @end
+        lda #0
+        sta pause_menu + PAUSE_MENU_IO 
         lda #0
         sta pause_menu + ALREADY_PRESSED_A 
     @end:
