@@ -3,9 +3,6 @@
 
 
 update_physics:
-    lda current_level
-    cmp #4
-    beq @done
     jsr update_player_physics
     ; will combine some falling surroudings and stuff too - nooo..... we wont..
     @done:

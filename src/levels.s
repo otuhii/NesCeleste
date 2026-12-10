@@ -132,7 +132,7 @@ construct_endScreen: ; same as level 1
     jsr load_rom_data
     lda #0
     sta scroll + SCROLL_X_COPY
-    lda #%00001010 ; bit 1(show background left 8 pixels), bit 3(enable background rendering)
+    lda #%00011110
     sta PPUMASK
     lda ppuctrl_copy
     sta PPUCTRL 

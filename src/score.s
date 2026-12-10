@@ -208,6 +208,16 @@ draw_score_sprites:
 
     lda #SCORE_X_POS
     sta text_x
+    lda #SCORE_Y_POS
+    sta text_y
+
+    lda current_level
+    cmp #4
+    bne @loop
+    lda #144
+    sta text_x
+    lda #152
+    sta text_y
 
     @loop:
         ; y position
