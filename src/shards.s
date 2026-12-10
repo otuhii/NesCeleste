@@ -19,7 +19,7 @@ intiialize_shards:
 
 
 check_shard_collision:
-    jsr load_player_aabb
+    ;expects player aabb to be loaded to collision_a address
 
     ldx #0 ;byte offset
     ldy #0 ; index 

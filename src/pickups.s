@@ -8,6 +8,8 @@ initialize_pickups:
     rts
 
 check_player_pickup_collisions:
+    jsr load_player_aabb
+
     jsr check_strawberry_collision
     jsr check_shard_collision
     

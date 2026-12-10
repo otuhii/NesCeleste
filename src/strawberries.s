@@ -22,7 +22,7 @@ initialize_strawberries:
         rts
 
 check_strawberry_collision:
-    jsr load_player_aabb
+    ;expects player aabb to be loaded to collision_a address
 
     ldx #0 ; byte offset
     ldy #0 ; strawberry index
