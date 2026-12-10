@@ -70,6 +70,7 @@ main_loop:
         jsr update_snow
         jsr draw_snow
     : 
+    
     @skip_snow_draw:
 
     jsr update_pickups

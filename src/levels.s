@@ -209,6 +209,9 @@ construct_level_2_return:
 endScreen_restart:
     jsr hide_player_oam
     jsr update_pickups
+
+    jsr title_snow_frame
+
     jsr draw_pickups
     jsr draw_score_sprites
 
