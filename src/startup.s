@@ -160,6 +160,20 @@ load_nametable:
         lda #>level_nametable_info_2
         sta nametable_read_ptr+1
     :
+    cmp #3
+    bne:+
+        lda #<level_nametable_info_3
+        sta nametable_read_ptr
+        lda #>level_nametable_info_3
+        sta nametable_read_ptr+1
+    :
+    cmp #4
+    bne:+
+        lda #<endScreen_nametable_info
+        sta nametable_read_ptr
+        lda #>endScreen_nametable_info
+        sta nametable_read_ptr+1
+    :
     ldy #$00
     ldx #$00
     @load_background_loop:

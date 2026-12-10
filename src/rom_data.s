@@ -184,6 +184,9 @@ level_nametable_info_2:
 
 level_nametable_info_3:
     .incbin "visual_data/level_info/nametables_level_4.bin"
+    
+endScreen_nametable_info:
+    .incbin "visual_data/level_info/nametables_endScreen.bin"
 
 
 
