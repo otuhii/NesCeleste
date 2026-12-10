@@ -4,7 +4,7 @@
 
 change_level:
     lda current_level
-    cmp #5
+    cmp #4
     bne :+
     jmp endScreen_restart
     :
@@ -132,7 +132,7 @@ construct_endScreen: ; same as level 1
     jsr load_rom_data
     lda #0
     sta scroll + SCROLL_X_COPY
-    lda #%00010100 ; bit 1(show background left 8 pixels), bit 2(enable background rendering)
+    lda #%00001010 ; bit 1(show background left 8 pixels), bit 3(enable background rendering)
     sta PPUMASK
     lda ppuctrl_copy
     sta PPUCTRL 
