@@ -207,6 +207,10 @@ construct_level_2_return:
 
 
 endScreen_restart:
+    jsr hide_player_oam
+    jsr update_pickups
+    jsr draw_pickups
+    jsr draw_score_sprites
 
     jsr read_controller
     lda current_frame_controller

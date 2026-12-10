@@ -57,10 +57,7 @@ write_scroll:
 
     @write_x:
         sta PPUSCROLL
-
-    
-
-    
+        
     lda current_y_offset
     bmi @negative_y
 

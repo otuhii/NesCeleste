@@ -76,10 +76,6 @@ main_loop:
     jsr draw_pickups
     jsr draw_score_sprites
 
-    lda current_level
-    cmp #4
-    beq @endScreen
-
     lda player + PLAYER_FLAGS
     and #%00000100
     bne @dead
@@ -117,10 +113,6 @@ main_loop:
         jmp @skip
     @dead:
         jsr update_player_dead
-
-    @endScreen:
-        jsr read_controller
-        jsr hide_player_oam
     @skip:
         jmp main_loop
 

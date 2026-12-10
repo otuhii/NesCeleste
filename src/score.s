@@ -214,14 +214,14 @@ draw_score_sprites:
     lda current_level
     cmp #4
     bne @loop
-    lda #144
+    lda #136
     sta text_x
-    lda #152
+    lda #144
     sta text_y
 
     @loop:
         ; y position
-        lda #SCORE_Y_POS
+        lda text_y
         sta OAM_BUFFER_RAM, x
         inx
 
