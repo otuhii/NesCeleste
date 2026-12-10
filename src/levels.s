@@ -3,6 +3,11 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 change_level:
+    lda current_level
+    cmp #5
+    bne :+
+    jmp endScreen_restart
+    :
     lda player + PLAYER_HIGH_X ; lda the high byte pf player x
     bmi @skip_go_to_next_level ; check if player_high_x = #$FF(nametable -1/ went past 0 and wraped around)
     beq @skip ;check if its 0(nametable 1), 1(nametable 2), if 0, skip         
@@ -27,6 +32,12 @@ change_level:
             bne :+ ; check if the current level is 2
                 inc current_level ; add 1 to current level
                 jsr construct_level_3 ; load level 3
+                jmp @skip
+            :
+            cmp #3
+            bne :+ ; check if the current level is 3
+                inc current_level ; add 1 to current level
+                jsr construct_endScreen ; load endsScreen
                 jmp @skip
             :
             jmp @skip
@@ -54,7 +65,6 @@ change_level:
     :
     @skip:
         rts 
-
 construct_level_1:
     lda #0
     sta PPUMASK ; turn off rendering for bacground and sprites (basically a forced vblank)(use forced vblank because actual vblank doesnt have enough cycles to load a new nametable)
@@ -110,6 +120,19 @@ construct_level_3: ; same as level 1
     sta game_info + SPAWN_POSITION_Y
     sta player + PLAYER_Y
     lda #%00011110
+    sta PPUMASK
+    lda ppuctrl_copy
+    sta PPUCTRL 
+    rts 
+
+construct_endScreen: ; same as level 1
+    lda #0
+    sta PPUMASK ; rendering of
+    sta PPUCTRL 
+    jsr load_rom_data
+    lda #0
+    sta scroll + SCROLL_X_COPY
+    lda #%00010100 ; bit 1(show background left 8 pixels), bit 2(enable background rendering)
     sta PPUMASK
     lda ppuctrl_copy
     sta PPUCTRL 
@@ -180,3 +203,19 @@ construct_level_2_return:
     lda ppuctrl_copy
     sta PPUCTRL 
     rts  
+
+
+endScreen_restart:
+
+    lda current_frame_controller
+    and #BUTTON_A_MASK
+    beq @done
+
+    lda previous_frame_controller
+    and #BUTTON_A_MASK
+    bne @done
+
+    jmp reset
+
+    @done:
+    rts
