@@ -37,8 +37,9 @@ change_level:
             cmp #3
             bne :+ ; check if the current level is 3
                 inc current_level ; add 1 to current level
-                jsr construct_endScreen ; load endsScreen
-                jmp @skip
+                lda #0
+                sta $4015 
+                jmp construct_endScreen ; load endScreen
             :
             jmp @skip
     @skip_go_to_next_level: ; if the code gets here, that means that the player went past 0, so it has to load the previous level
@@ -136,7 +137,7 @@ construct_endScreen: ; same as level 1
     sta PPUMASK
     lda ppuctrl_copy
     sta PPUCTRL 
-    rts 
+    jmp endScreen_restart
 
 construct_level_0_return:
     lda #0
@@ -207,6 +208,7 @@ construct_level_2_return:
 
 endScreen_restart:
 
+    jsr read_controller
     lda current_frame_controller
     and #BUTTON_A_MASK
     beq @done
@@ -220,4 +222,4 @@ endScreen_restart:
     jmp reset
 
     @done:
-    rts
+    jmp endScreen_restart
