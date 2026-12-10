@@ -146,6 +146,7 @@ load_nametable:
         lda #>level_nametable_info_0
         sta nametable_read_ptr+1
     :
+    lda current_level
     cmp #1
     bne:+
         lda #<level_nametable_info_1
@@ -153,6 +154,7 @@ load_nametable:
         lda #>level_nametable_info_1
         sta nametable_read_ptr+1
     :
+    lda current_level
     cmp #2
     bne:+
         lda #<level_nametable_info_2
@@ -160,6 +162,7 @@ load_nametable:
         lda #>level_nametable_info_2
         sta nametable_read_ptr+1
     :
+    lda current_level
     cmp #3
     bne:+
         lda #<level_nametable_info_3
@@ -167,6 +170,7 @@ load_nametable:
         lda #>level_nametable_info_3
         sta nametable_read_ptr+1
     :
+    lda current_level
     cmp #4
     bne:+
         lda #<endScreen_nametable_info
