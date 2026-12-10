@@ -223,7 +223,7 @@ draw_score_sprites:
         inx
 
        ; sprite attributes
-        lda #%00000010
+        lda #%00000011
         sta OAM_BUFFER_RAM, x
         inx
 

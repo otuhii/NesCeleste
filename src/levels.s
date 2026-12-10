@@ -3,11 +3,6 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 change_level:
-    lda current_level
-    cmp #5
-    bne :+
-    jmp endScreen_restart
-    :
     lda player + PLAYER_HIGH_X ; lda the high byte pf player x
     bmi @skip_go_to_next_level ; check if player_high_x = #$FF(nametable -1/ went past 0 and wraped around)
     beq @skip ;check if its 0(nametable 1), 1(nametable 2), if 0, skip         
@@ -37,8 +32,9 @@ change_level:
             cmp #3
             bne :+ ; check if the current level is 3
                 inc current_level ; add 1 to current level
-                jsr construct_endScreen ; load endsScreen
-                jmp @skip
+                lda #0
+                sta $4015 
+                jmp construct_endScreen ; load endScreen
             :
             jmp @skip
     @skip_go_to_next_level: ; if the code gets here, that means that the player went past 0, so it has to load the previous level
@@ -132,11 +128,14 @@ construct_endScreen: ; same as level 1
     jsr load_rom_data
     lda #0
     sta scroll + SCROLL_X_COPY
-    lda #%00010100 ; bit 1(show background left 8 pixels), bit 2(enable background rendering)
+    sta player + PLAYER_HIGH_X
+    lda #1
+    sta player + PLAYER_LOW_X
+    lda #%00001010 ; bit 1(show background left 8 pixels), bit 3(enable background rendering)
     sta PPUMASK
     lda ppuctrl_copy
     sta PPUCTRL 
-    rts 
+    jmp endScreen_restart
 
 construct_level_0_return:
     lda #0
@@ -207,6 +206,7 @@ construct_level_2_return:
 
 endScreen_restart:
 
+    jsr read_controller
     lda current_frame_controller
     and #BUTTON_A_MASK
     beq @done
@@ -215,7 +215,8 @@ endScreen_restart:
     and #BUTTON_A_MASK
     bne @done
 
+    
     jmp reset
 
     @done:
-    rts
+    jmp endScreen_restart
