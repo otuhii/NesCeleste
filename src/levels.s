@@ -215,6 +215,8 @@ endScreen_restart:
     and #BUTTON_A_MASK
     bne @done
 
+    lda #0
+    sta $4015 
     jmp reset
 
     @done:
