@@ -5,7 +5,7 @@ project(nesGame NONE)
 find_program(CA65 ca65 REQUIRED)
 find_program(LD65 ld65 REQUIRED)
 
-set(DEBUG ON)
+set(DEBUG OFF)
 
 
 
