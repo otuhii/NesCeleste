@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">NES Celeste</h1>
-
+<img src=".gitresources/images/actualNes.gif" alt="haha" width="40%" />
 <p align="center">
   <img src=".gitresources/images/1.gif" alt="haha" width="48%" />
   <img src=".gitresources/images/2.gif" alt="death" width="48%" />
@@ -45,7 +45,7 @@ Collisions are represented as table 64x30 tiles with each slide being represente
 Project is written in 6502 assembly by Team 6902 for retro console course
 
 ### Prerequisites
-* Either actual NES + everdrive or Mesen emulator
+* Either actual NES + everdrive or any NES emulator
 
 ### How to run the project
 
