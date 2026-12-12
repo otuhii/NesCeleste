@@ -56,6 +56,8 @@ To build the project you need to have installed cmake, ca65 assembler installed 
 
 Those scripts will produce celeste.nes binary which you run either in Mesen or any other NES emulator or in the NES console.
 
+Or you can go to releases, and download the latest release.
+
 ## How to play 
 
 ### Controls
