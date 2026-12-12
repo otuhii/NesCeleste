@@ -1,9 +1,16 @@
 <p align="center">
-  <img src=".gitresources/images/banner.jpg" alt="Project banner" width="50%" />
+  <img src=".gitresources/images/banner.jpg" alt="Project banner" width="70%" />
 </p>
 
 <h1 align="center">NES Celeste</h1>
 
+<p align="center">
+  <img src=".gitresources/images/1.gif" alt="haha" width="48%" />
+  <img src=".gitresources/images/2.gif" alt="death" width="48%" />
+  <img src=".gitresources/images/3.gif" alt="death" width="48%" />
+  <img src=".gitresources/images/4.gif" alt="death" width="27%" />
+  
+</p>
 
 <a name="readme-top"></a>
 ## About The Project
@@ -16,9 +23,26 @@ Implemented mechanics:
 * Snow particles, death particles
 
 
+## Level editor
+<p align="center">
+  <img src=".gitresources/images/tiles.gif" alt="haha" width="48%" />
+  <img src=".gitresources/images/collisions.gif" alt="death" width="48%" />
+</p>
+
+Kinda shitty design and not super intuitive but helps to export collisions and nametables into binary so you can include it in your project
+* Supports Windows and Linux
+
+Collisions are represented as table 64x30 tiles with each slide being represented with 4 bits so it can be reused in other projects if parsing would be implemented
+
+## Group
+* Vejas - level design, scrolling, level transition + level loading, title screen, pause menu
+* Arshiya - physics
+* Javid - end screen, score handling + rendering, music
+* Oleh - collisions, player state handling, player rendering, death particles, snow particles, pickups(strawberry, dash shard), level editor
+
 ## Getting Started
 
-Project is written in assblemly 6502 by Team 6902 for retro console course
+Project is written in 6502 assembly by Team 6902 for retro console course
 
 ### Prerequisites
 * Either actual NES + everdrive or Mesen emulator

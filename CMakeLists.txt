@@ -10,9 +10,6 @@ set(DEBUG OFF)
 
 
 
-
-
-
 set(OBJECT_DIR
     ${CMAKE_BINARY_DIR}/obj
 )
