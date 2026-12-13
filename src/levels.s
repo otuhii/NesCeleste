@@ -3,11 +3,6 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 change_level:
-    lda current_level
-    cmp #4
-    bne :+
-    jmp endScreen_restart
-    :
     lda player + PLAYER_HIGH_X ; lda the high byte pf player x
     bmi @skip_go_to_next_level ; check if player_high_x = #$FF(nametable -1/ went past 0 and wraped around)
     beq @skip ;check if its 0(nametable 1), 1(nametable 2), if 0, skip         
@@ -38,14 +33,14 @@ change_level:
             bne :+ ; check if the current level is 3
                 inc current_level ; add 1 to current level
                 lda #0
-                sta $4015 
+                sta $4015 ; turns off music
                 jmp construct_endScreen ; load endScreen
             :
             jmp @skip
     @skip_go_to_next_level: ; if the code gets here, that means that the player went past 0, so it has to load the previous level
     lda #1
     sta game_info + SPAWN_POSITION_HIGH_X ; store 1 in the spawn_position_high byte, so that it draws the second nametable when it laods the level
-    lda current_level
+    lda current_level 
     cmp #1
     bne:+ ; check if the current level is 1
         dec current_level ; subtract 1 from current level
@@ -207,24 +202,25 @@ construct_level_2_return:
 
 
 endScreen_restart:
-    jsr hide_player_oam
-    jsr update_pickups
+    jsr hide_player_oam ; hides the player
+    jsr update_pickups ; update pickups checks every frame checks which level is loaded, and loads the pickups accordingly, if now pickups in level, nothing is drawn
 
-    jsr title_snow_frame
+    jsr title_snow_frame ; draws and updates the snow on the end screen
 
-    jsr draw_pickups
-    jsr draw_score_sprites
+    jsr draw_pickups ; draws the pickups like strawberries or dash crystals, but in this case it actually does the opposite and cleans up the last screens pickups
+    jsr draw_score_sprites ; draws the score, within the function there is a check to see if it is the end of the game, and if so, change the score position
 
-    jsr read_controller
+    jsr read_controller ; read the controller, reads it here because when the game reaches the end screen, it keeps looping here
     lda current_frame_controller
-    and #BUTTON_A_MASK
-    beq @done
+    and #BUTTON_A_MASK ; check if A is pressed
+    beq @done ; if A not pressed, loops around
 
-    lda previous_frame_controller
-    and #BUTTON_A_MASK
-    bne @done
+    lda previous_frame_controller ; if A is pressed loads last frames A to check if it is also pressed
+    and #BUTTON_A_MASK 
+    bne @done ; if the A last frame was pressed as well, then it loops again, that is so that the player does not instantly go back to title screen
+              ; if he was pressing A during transition between the last level and the end screen
 
-    jmp reset
+    jmp reset ; if all conditions fullfilled, reset the game
 
     @done:
-    jmp endScreen_restart
+    jmp endScreen_restart ; loop this function again

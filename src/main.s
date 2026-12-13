@@ -53,19 +53,19 @@ main_loop:
     jsr update_shake
 
     lda current_level
-    cmp #1
+    cmp #1 ; checks if current level is level 1
     bne :+
         jsr hide_snow
         jmp @skip_snow_draw
     :
     lda current_level
-    cmp #2
+    cmp #2 ; checks if current level is level 2
     bne :+
         jsr hide_snow
         jmp @skip_snow_draw
     :
 
-    lda #SHOW_SNOW ; if this macro is not set, we are not initializing and later drawing the snow
+    lda #SHOW_SNOW ; if the level is not 1 or 2, draw snow
     beq :+
         jsr update_snow
         jsr draw_snow
@@ -86,7 +86,7 @@ main_loop:
 
         jsr pause_menu_update
         
-        jsr is_on_same_scanline
+        jsr is_on_same_scanline ; checks if player and the pause text are near or on the same scanline
 
         jsr draw_pause_menu ; draws the text for the menu
 

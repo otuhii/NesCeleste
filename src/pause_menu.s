@@ -1,42 +1,23 @@
 pause_menu_update:
-    lda pause_menu + PAUSE_MENU_IO 
-    bne @menu_on
-    lda current_frame_controller ; loads all of the current controller inputs
-    tax ; stores copy in x
-    and #%00100000 ; check if select is pressed
-    beq @io_already_checked_statement ; if it was alredy pressed, it goes to already_pressed to change state
-        lda pause_menu + ALREADY_PRESSED_SELECT  ; loads the already checked controller
-        bne @io_already_checked_statement ; if it already checked if the select is pressed, skip, so that the pause menu does not flicker on and of every frame
-            lda #1 
-            sta pause_menu + PAUSE_MENU_IO   ; turns already checked controller into true
-            sta pause_menu + ALREADY_PRESSED_SELECT 
-    @io_already_checked_statement:
-        txa ; brings copy from x to a
-        and #%00100000 ; checks if the select button is still being pressed
-        bne @end ; if yes goes to end, if no, resets the already checked controller latch/boolian to 0 so that it can detect input again
-            lda #0 
-            sta pause_menu + ALREADY_PRESSED_SELECT ; resets the already_checked_state to 0 so that it can check again
-            jmp @end
-    @menu_on:
-    lda current_frame_controller 
-    tax 
-    and #%10000000
-    beq @check_if_a_pressed
-        lda pause_menu + ALREADY_PRESSED_A 
-        bne:+
-            
-            lda #1
-            sta pause_menu + ALREADY_PRESSED_A 
-            jmp @end
-        :
-    @check_if_a_pressed:
-    txa 
-    and #%10000000
-    beq @end
-        lda #0
-        sta pause_menu + PAUSE_MENU_IO 
-        lda #0
-        sta pause_menu + ALREADY_PRESSED_A 
+    lda previous_frame_controller ; load last frame controller state
+    cmp current_frame_controller ; check with this frame controller state
+    beq @end ; if they are the same = no new inputs = skip to end
+        lda pause_menu + PAUSE_MENU_IO  ; loads the pause menu state
+        bne @menu_on ; if menu is on, branch
+            lda current_frame_controller ; loads all of the current controller inputs
+            and #BUTTON_SELECT_MASK ; check if select is pressed
+            beq @end ; if select is not pressed, skip to end
+                lda #1 
+                sta pause_menu + PAUSE_MENU_IO   ; turns on the menu
+        @menu_on:
+        lda current_frame_controller ; load the current controller
+        and #BUTTON_A_MASK ; check if A is pressed
+        beq @end ; if a is not pressed, goes to end
+            lda #0
+            sta pause_menu + PAUSE_MENU_IO ; turn off the menu
+            lda previous_frame_controller ; load the previous frame controller
+            eor #BUTTON_A_MASK 
+            sta previous_frame_controller ; store the previous frame controller but with a being pressed(fixes jumping immediatly after pressing resume bug)
     @end:
         rts 
 
@@ -44,23 +25,25 @@ main_pause_menu:
     lda current_frame_controller ; gets current controller input data
     tax ; loads copy of a to x
     and #%00001100 ; checks if the controller is either pressing up or down, else goes to end
-    beq @is_released
-        lda pause_menu + ALREADY_PRESSED 
-        bne @end ; if no go up or down in the main menu
+    beq @is_released ; if neither button is pressed, branch to is released
+        lda pause_menu + ALREADY_PRESSED ; load a flag to check if the button is already pressed
+        bne @end ; if yes, skip to end
             lda pause_menu + RETURN_TO_TITLE_IO 
-            eor #%00000001 
+            eor #%00000001 ; if the return to title was selected, becomes unselected and the other way around, works because menu only has 2 options
             sta pause_menu + RETURN_TO_TITLE_IO 
             lda #$01
-            sta pause_menu + ALREADY_PRESSED ; update latch so that it says true
+            sta pause_menu + ALREADY_PRESSED ; update flag so that the already pressed is true
+            jmp @is_released ; for clarity
     @is_released: ; checks if the up or down buttons are released
     txa ; loads copy of x to a
     and #%00001100
     bne @end ; if yes, latch = 0, if no, skip to end
         lda #0
-        sta pause_menu + ALREADY_PRESSED 
+        sta pause_menu + ALREADY_PRESSED ; load 0 into already pressed
     @end:
 rts 
 
+;.charmap makes it so that whenever is reads a text and sees a certain letter, it will output a certain byte, like seeing I will output $91
 .charmap 'I', $91 ; the tile id of I = $91 in the pattern table tile id
 .charmap 'S', $94 ; same for the rest of the letters
 .charmap 'T', $90
@@ -152,10 +135,8 @@ draw_pause_menu:
     @set_text_y_pos:
     sta text_y ; stores whichever predetermined y pos was loaded into a before jsr set_text_y_pos 
     lda same_scanline ; loads latch to check if player and text on the same scanline
-    and #1 
     beq @skip_scanline ; if Z = 1 then not on same scanline
-        lda flicker ; load flicker latch, its just a basic latch where when its #1, the text flickers, and when #0 madeline flickers
-        and #1
+        lda flicker ; load flicker latch, its just a basic latch where when its #1, the text flickers, and when #0 player flickers
         beq @skip_scanline ; if Z = 1 or flicker = #0 then it skips the hide, because the player is hidden, else it hides the text
             jmp @hide ; goes to hide
     @skip_scanline:
@@ -171,8 +152,7 @@ draw_pause_menu:
 reset_loop_from_pause:
     lda pause_menu + PAUSE_MENU_IO 
     bne @skip
-        lda pause_menu + RETURN_TO_TITLE_IO 
-        and #01 ; checks if return to title option selected
+        lda pause_menu + RETURN_TO_TITLE_IO ; return to tile is a flag that when 1 and in the main loop resets the game to title
         beq:+ ; if selected
             lda #0
             sta $4015 ; load 2 to apu register to cut the sound, otherwise high pitch when reset

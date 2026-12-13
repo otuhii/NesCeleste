@@ -39,48 +39,48 @@ write_scroll:
     ;screen shake overflows and underflows so we need 
     ;to clamp the values for scroll after we add shake offsets
     ;horizontall scroll
-    lda current_x_offset
-    bmi @negative_x_shake
+    lda current_x_offset ; load the offset for x
+    bmi @negative_x_shake ; check if the offset is negative, if so , branch to negative shake
     clc
-    adc scroll + SCROLL_X_COPY
-    bcc @write_x ;if didn't overflow straight to write
+    adc scroll + SCROLL_X_COPY ; add the offset to the current camera_x
+    bcc @write_x ;if didn't overflow and the carry is clear go straight to write
 
-    lda #255 ;otherwise we just clamp it to 255
+    lda #255 ;if the carry is set which means that the camera_x overflower, we just clamp it to 255
     jmp @write_x
     
-    @negative_x_shake:
+    @negative_x_shake: ; if the x offset is negative, basically highest bit is 1
         clc
-        adc scroll + SCROLL_X_COPY
-        bcs @write_x ;if didn't underflow
+        adc scroll + SCROLL_X_COPY ; add to the current camera_x position
+        bcs @write_x ;if the camera_x did not overflow, that means that the camera_x is 0 or close to 0
 
-        lda #0 ; otherwise just clamp it to 0
+        lda #0 ; if 0 or close to 0, just clamp to 0
 
     @write_x:
-        sta PPUSCROLL
+        sta PPUSCROLL ; store into ppuscroll
         
-    lda current_y_offset
-    bmi @negative_y
+    lda current_y_offset ; loads the y_offset
+    bmi @negative_y ; checks if negative, highetsst bit = 1
 
     clc
-    adc scroll + SCROLL_Y_COPY
+    adc scroll + SCROLL_Y_COPY ; adds to camera_y pos
     bcs @clamp_y_max ;addition overflowed past 255 thus we can't just check if it is smaller than 240
 
     cmp #240 ;check if overflow, y is in range 0;239 thus check against 240
-    bcc @write_y
+    bcc @write_y ; if the y pos + offset is less than 240 then branch
 
-    @clamp_y_max:
+    @clamp_y_max: ; if camera_y + offset >=240, clamp to 239
         lda #239 
         jmp @write_y
 
-    @negative_y:
+    @negative_y: ; if negative
         clc
-        adc scroll + SCROLL_Y_COPY
-        bcs @write_y ;didn't underflow
+        adc scroll + SCROLL_Y_COPY ; add to camera_x
+        bcs @write_y ; if it didnt overflow, that means y 0 or close so just clamp to 0
 
         lda #0 ;clamp to 0 if did
 
 
     @write_y:  
-        sta PPUSCROLL
+        sta PPUSCROLL ; write to ppu scroll
 
     rts

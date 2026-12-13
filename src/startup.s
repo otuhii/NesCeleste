@@ -30,7 +30,7 @@ load_palettes:
                 ;every time we read/write from/into the ppu address that we specified
                 ;this address gets increased by one byte so second write cycle we will write into 3f01
     inx ; x is an index, like i in for loop
-    cpx #$20 ; 32 possible palettes
+    cpx #$20 ; 32 possible bytes
     bne @loop
     rts 
 

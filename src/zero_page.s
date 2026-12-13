@@ -242,7 +242,7 @@ current_y_offset:
 
 ;;pause menu
 pause_menu:
-    .res 5
+    .res 3
 text_ptr:
     .res 2
 text_x:
