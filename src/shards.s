@@ -27,7 +27,7 @@ check_shard_collision:
 
     @loop:
         cpy #SHARDS_COUNT
-        beq @done
+        bcs @done ;if >= SHARDS_COUNT
 
         ;is shard_data on current level?
         lda shard_data + 3, x
@@ -52,16 +52,23 @@ check_shard_collision:
         ora #%00000010 ;dash ready flag
         sta physics_flags
 
-        tya 
+        tya
+        pha
         asl
-        tax
+        tay
 
         lda #>SHARD_RENEWAL_DURATION
-        sta shards_renewal_timer, x
+        sta shards_renewal_timer, y
         lda #<SHARD_RENEWAL_DURATION
-        sta shards_renewal_timer + 1, x
+        sta shards_renewal_timer + 1, y
 
+
+        ;shard_sfx is not safe for y, introduced very interesting bug
         jsr shard_sfx
+
+        pla
+        tay
+
 
     @next:
         iny 
