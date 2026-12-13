@@ -175,7 +175,7 @@ snow_frame:
 ;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;;    STRAWBERRIES   ;;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;
-camera_x_high: ;maybe should not be here
+camera_x_high:
     .res 1
 
 

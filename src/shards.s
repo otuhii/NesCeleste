@@ -1,4 +1,5 @@
-intiialize_shards:
+initialize_shards:
+    ;resetting all the needed variables
     lda #0
     sta shards_anim_timer
     sta shards_anim_frame
@@ -28,48 +29,48 @@ check_shard_collision:
         cpy #SHARDS_COUNT
         beq @done
 
+        ;is shard_data on current level?
         lda shard_data + 3, x
         cmp current_level
         bne @next
 
+        ;is already collected?
         lda shards_collected, y
         bne @next
 
-        jsr load_shard_aabb
+        jsr load_shard_aabb ;collision_b contains the shard aabb
         
-        jsr check_aabb_collision
+        jsr check_aabb_collision;checks the collision between player and shard
 
         beq @next 
 
         lda #1
         sta shards_collected, y
 
+        ;restoring dash
         lda physics_flags
         ora #%00000010 ;dash ready flag
         sta physics_flags
 
-
         tya 
-        pha ;preserve y
         asl
-        tay
+        tax
 
         lda #>SHARD_RENEWAL_DURATION
-        sta shards_renewal_timer, y
+        sta shards_renewal_timer, x
         lda #<SHARD_RENEWAL_DURATION
-        sta shards_renewal_timer + 1, y
-
-        pla
-        tay
+        sta shards_renewal_timer + 1, x
 
         jsr shard_sfx
 
     @next:
         iny 
-        tya
+
+        tya;y is main counter and we correct correct x depending on it
         asl
-        asl
+        asl;one strawberry is 4 bytes thus we need to 4 * index or two timer shift left
         tax
+
         jmp @loop
 
     @done:
@@ -85,18 +86,21 @@ update_reset_shard_timer:
         cpy #SHARDS_COUNT
         beq @done
 
+        ;if shard is collected, dont do anything
         lda shards_collected, y
         beq @next
 
         jsr update_shard_timer 
 
+        ;i am using 16 bit integer for timer thus i need to check both bytes(low and high)
+        ;high OR low would result in zero if timer is 0 in general
         ;if timer is zero
         lda shards_renewal_timer, x
         ora shards_renewal_timer+1, x
         bne @next
 
 
-        lda #0 
+        lda #0 ;updating shard availability
         sta shards_collected, y
 
     @next:
@@ -113,11 +117,16 @@ update_reset_shard_timer:
 
 ;y stores index offset value
 ;x stores byte offset value 
+;update 16bit integer timer
 update_shard_timer:
+    ;if timer is 0, just return
     lda shards_renewal_timer, x
     ora shards_renewal_timer+1, x ;so basically high or low == 0 then value is 0
     beq @done
 
+    ;otherwise we check if low byte is 0
+    ;if it is not zero we just decrement
+    ;if it is zero we need to borrow from high byte
     lda shards_renewal_timer+1, x
     bne @dec_low
 
@@ -138,18 +147,18 @@ update_shard_animation:
 
     lda shards_anim_timer
     cmp #SHARDS_ANIM_DURATION
-    bcc @done
+    bcc @done;if timer < duration
 
-    lda #0
+    lda #0;if timer >= duration we reset the timer
     sta shards_anim_timer
 
     inc shards_anim_frame
 
     lda shards_anim_frame
     cmp #SHARDS_FRAME_COUNT
-    bcc @done
+    bcc @done;if frame < max frame count
 
-    lda #0
+    lda #0; if frame >= max frame count we reset the frame index
     sta shards_anim_frame
 
     @done:
@@ -159,20 +168,24 @@ update_shard_animation:
 
 draw_shards:
     lda #OAM_SHARD_POSITION
+    ;it is boundary where we put our next shard, 
+    ;as long as we didn't reach the end of oam for the shards, we update it with +16 bytes
+    ;i am doing this in this way so i am reusing place in oam for different shards
     sta next_draw_shard_oam_addr
 
     ldy #OAM_SHARD_POSITION
     lda #$ff
 
-    @hide:
+    @hide:;hide previous shards
         sta OAM_BUFFER_RAM, y
         
         iny 
         iny
         iny
-        iny
+        iny;accessing y pos for each tile of the shards
 
         cpy #(OAM_SHARD_POSITION + 16 * SHARDS_MAX_VISIBLE)
+        ;one shard takes up 4 sprites and 1 sprites takes up 4 bytes thus 16 * SHARDS_MAX_VISIBLE our max boundary 
         bne @hide
 
 
@@ -183,6 +196,7 @@ draw_shards:
         cpy #SHARDS_COUNT
         beq @done
 
+        ;are on the same level?
         lda shard_data + 3, x
         cmp current_level
         bne @next
@@ -207,34 +221,29 @@ draw_shards:
 draw_single_shard:
     lda ppuctrl_copy
     and #%00000001
-    sta camera_x_high
+    sta camera_x_high;checking in which nametables currently we are
 
     lda next_draw_shard_oam_addr
     cmp #(OAM_SHARD_POSITION + 16 * SHARDS_MAX_VISIBLE)
-    bcs @done
+    bcs @done;if addr >= oam shard boundary
 
     ;screen x = world x - scroll x
     sec
     ;low x
     lda shard_data, x
     sbc scroll + SCROLL_X_COPY
-
-    sta shard_screen_x
+    sta shard_screen_x; storing correct screen space x so we can use it later
+                        ;no need to do this for y because y does not need correction 
 
     lda shard_data+1, x
     sbc camera_x_high
-    bne @done
+    bne @done;high byte must be zero to be on a screen
 
 
     lda shard_screen_x
-    cmp #241 ;require 16px to fit horizontally
+    cmp #241 ;require 16px to fit horizontally because otherwise
+               ; it would wrap and would be partially visible on the other side of the screen
     bcs @done
-
-    ;y
-    lda shard_data + 2, x
-    cmp #225 ;require shard to be fully visible vertically - useless actually
-    bcs @done
-
 
     lda shards_collected, y
     sta is_current_shard_collected
@@ -249,7 +258,6 @@ draw_single_shard:
 write_shard_oam:
     tya
     pha
-
     ldy next_draw_shard_oam_addr
 
 
@@ -268,7 +276,7 @@ write_shard_oam:
     sta OAM_BUFFER_RAM + 8, y
     sta OAM_BUFFER_RAM + 12, y
 
-    lda shard_screen_x
+    lda shard_screen_x;screen space x
 
     sta OAM_BUFFER_RAM + 3, y
     sta OAM_BUFFER_RAM + 11, y

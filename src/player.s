@@ -17,7 +17,8 @@ initialize_player:
     lda #STATE_IDLE
     sta player + PLAYER_CURRENT_STATE
     lda #$ff
-    sta player + PLAYER_PREVIOUS_STATE ; so we can use update_player_state_info and it wont skip the initialization
+    sta player + PLAYER_PREVIOUS_STATE ;putting garbage(ff) into the previous state
+                                        ; so we can use update_player_state_info and it wont skip the initialization
                                         ;because state comparisons wont succeed for sure
     lda #$00
     sta player + PLAYER_FRAME
@@ -29,6 +30,8 @@ initialize_player:
 
 
     ;setting up aabb values
+    ;technically i could just use aabb values as assembly time constants and it would save space
+    ;i dont know why i decided not to do that
     lda #PLAYER_AABB_LOCAL_OFFSET_X
     sta player + PLAYER_AABB_MIN_X
     lda #PLAYER_AABB_LOCAL_OFFSET_Y
@@ -41,6 +44,7 @@ initialize_player:
 
     ;;;;;;
 
+    ;intiial set up
     jsr update_player_state_info
     jsr select_player_animation
     jsr select_player_hair_animation
@@ -52,14 +56,13 @@ initialize_player:
 
 player_dead:
     lda player + PLAYER_FLAGS
-    and #%00000100 ;add constant for every player flag 
-    bne @done
-
-    lda player + PLAYER_FLAGS
-    ora #%00000100
+    ora #%00000100 ;TODO: add constant for every player flag and physics flag
     sta player + PLAYER_FLAGS
+
     jsr death_sfx
+
     jsr spawn_death_orbs
+
     jsr hide_player_oam
 
     jsr start_general_shake
@@ -79,6 +82,9 @@ update_player_dead:
 
     ;otherwise our dead animation was played and we can revive player
     lda game_info + SPAWN_POSITION_HIGH_X
+
+    ;if the player is spawning on the right side of the screen, the camera_x is set to 255
+    ;if the player is spawning in the left side then it is set to 0
     beq:+
         lda #255
         sta scroll + SCROLL_X_COPY
@@ -86,16 +92,16 @@ update_player_dead:
     :
     lda #0
     sta scroll + SCROLL_X_COPY
-    sta scroll + SCROLL_Y_COPY
+
+
     @skip:
-    jsr initialize_player
-    jsr intiialize_shards
+        jsr initialize_player
+        jsr initialize_shards
 
-    lda #0
-    sta death_orb_timer
+        lda #0
+        sta death_orb_timer
 
-    jsr hide_death_orbs_oam
-
+        jsr hide_death_orbs_oam
     @done:
         rts
 
@@ -118,6 +124,7 @@ update_player:
 
 draw_player:
     ;oam contains this order [top left] [top right] [bottom left] [bottom right]
+
     lda pause_menu + PAUSE_MENU_IO 
     and #1
     beq @skip_flicker
@@ -144,7 +151,7 @@ draw_player:
 is_on_same_scanline:
     lda #0 
     sta same_scanline ; stores 0 at same_scanline at the start so that default is the player not overlaping with text
-    lda pause_menu + PAUSE_MENU_IO ; 
+    lda pause_menu + PAUSE_MENU_IO 
     and #1 ; checks if the menu is on or off
     beq:+ ; if its off, skips straight to the end
         lda #RESUME_TEXT_Y_POS ; loads the position of resume text

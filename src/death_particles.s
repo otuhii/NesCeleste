@@ -1,54 +1,38 @@
-;;;;;;;;;;;;;;;;;;;;
-;;;  DEATH ORBS  ;;;
-;;;;;;;;;;;;;;;;;;;;
-
-
-death_orb_circle_pos_x:
-    .byte $00,$03,$06,$09,$0B,$0D,$0F,$10
-    .byte $10,$10,$0F,$0D,$0B,$09,$06,$03
-    .byte $00,$FD,$FA,$F7,$F5,$F3,$F1,$F0
-    .byte $F0,$F0,$F1,$F3,$F5,$F7,$FA,$FD
-
-death_orb_circle_pos_y:
-    .byte $F0,$F0,$F1,$F3,$F5,$F7,$FA,$FD
-    .byte $00,$03,$06,$09,$0B,$0D,$0F,$10
-    .byte $10,$10,$0F,$0D,$0B,$09,$06,$03
-    .byte $00,$FD,$FA,$F7,$F5,$F3,$F1,$F0
-
-
-death_orb_velocity_x:
-    .byte 0, 1, 2, 1, 0, $FF, $FE, $FF
-
-death_orb_velocity_y:
-    .byte $FE, $FF, 0, 1, 2, 1, 0, $FF
-
-
 spawn_death_orbs:
-    lda #DEATH_ORB_TILE
+    lda #DEATH_ORB_TILE ;defined one tile index because every orb uses one index
     sta current_death_orb_tile_index
 
+
+    ;reset everything for the animation and stuff
     lda #0
-    sta death_orb_animation_timer
+    sta death_orb_animation_timer 
     sta death_orb_age
     sta death_orb_angle
+
 
     lda #DEATH_ORB_DURATION
     sta death_orb_timer
 
+    ;defined start position from player world position to the screen position
+    ;world - scroll
     lda player + PLAYER_LOW_X
     sec 
     sbc scroll + SCROLL_X_COPY
     clc
     adc #4 ;centering orb
+    ;offset 4 because we are centering 8 by 8 orb inside 16 by 16 
+    ;player sprite thus it needs to have 4 pixel offset
     sta death_orb_origin_x
 
     lda player + PLAYER_Y
     clc
+    ;same as for x
     adc #4
     sta death_orb_origin_y
 
-    ldx #$0
 
+    ;just looping and defining origins x and y for 8 orbs
+    ldx #$0
     @loop:
         lda death_orb_origin_x
         sta death_orb_x, x
@@ -57,12 +41,12 @@ spawn_death_orbs:
         sta death_orb_y, x
 
         inx
-
         cpx #DEATH_ORB_COUNT
         bne @loop
 
     jsr draw_death_orbs
     rts
+
 
 
 draw_death_orbs:
@@ -114,12 +98,13 @@ update_death_orbs:
 
     lda death_orb_age
     cmp #(FRAME_COUNT_MOVE_TO_ORBIT+1)
+    ;if frames that it needs to move to orbit passed, we start circling on the orbit
+    ;does not depend on the distance from the object, just frame based because it is easier
     bcs @circle_orbit
 
     @move_to_orbit:
-        jsr move_death_orbs_to_orbit
+        jsr move_death_orbs_to_orbit ;use velocity from rom to updat the x and y for each orb
         jmp @draw
-
     @circle_orbit:
         ;rotate every 4 frames
         lda death_orb_age
@@ -129,9 +114,8 @@ update_death_orbs:
         inc death_orb_angle
     @move_orbs:
         jsr move_death_orbs_on_orbit
-
     @draw:
-        jsr draw_death_orbs
+        jsr draw_death_orbs ;i should move it outside the update, dumb
         dec death_orb_timer
 
     @done:
@@ -166,9 +150,11 @@ update_orb_animation:
     lda #0
     sta death_orb_animation_timer
 
-    lda current_death_orb_tile_index
+    lda current_death_orb_tile_index ; orb tiles are stores consecutively in the chr
+                                    ; table so we can iterate over indecies without any probelms 
+                                    ;but need to be careful with chr and DEATH_ORB_ANIMATION_FRAME_COUNT value
     cmp #(DEATH_ORB_TILE+DEATH_ORB_ANIMATION_FRAME_COUNT - 1)
-    beq @done
+    beq @done ; we are not looping like with other animations
 
     inc current_death_orb_tile_index
 
@@ -201,31 +187,32 @@ move_death_orbs_on_orbit:
     ldx #0
 
     @loop: 
-    ;each orb is positioned 4 positions away from next and previous orb
-    txa
-    asl
-    asl
-    clc
-    adc death_orb_angle
+        ;each orb is positioned 4 positions away from next and previous orb
+        txa
+        asl
+        asl
+        clc
+        adc death_orb_angle
 
-    and #%00011111 ;wrapping around 32 entry lut
-    tay ;y will store "physical index" in bytes
+        and #%00011111 ;wrapping around 32 entry lut in rom with positions
+        tay ;y will store "physical index" in bytes
 
-    ;x = origin x + position on the circle x(which is offset)
-    ;so those positions are in like object space
-    lda death_orb_origin_x
-    clc
-    adc death_orb_circle_pos_x, y
-    sta death_orb_x, x
+        ;x = origin x + position on the circle x(which is offset)
+        ;so those positions are in like object space
+        lda death_orb_origin_x
+        clc
+        adc death_orb_circle_pos_x, y
+        sta death_orb_x, x
 
-    ;y = origin y + position on the circle y(which is offset)
-    lda death_orb_origin_y
-    clc
-    adc death_orb_circle_pos_y, y
-    sta death_orb_y, x
+        ;y = origin y + position on the circle y(which is offset)
+        lda death_orb_origin_y
+        clc
+        adc death_orb_circle_pos_y, y
+        sta death_orb_y, x
 
-    inx
-    cpx #DEATH_ORB_COUNT
-    bne @loop
+        inx
+        cpx #DEATH_ORB_COUNT
+        bne @loop
+
 
     rts

@@ -1,5 +1,6 @@
 initialize_screen_shake:
    lda #0
+   ;reseting all the screen shake variables
 
    sta shake_mode
    sta current_offset_index
@@ -29,45 +30,42 @@ start_general_shake:
    lda #0
    sta current_offset_index
 
-
    lda #SHAKE_GENERAL
    sta shake_mode
 
    rts
 
 
-
 update_shake:
    lda shake_mode
    beq @no_shake
 
-   dec shake_offset_switch_timer
-   beq @increment_offset_index
-
+   dec shake_offset_switch_timer ; decrementing timer
+   beq @increment_offset_index ;if it is zero we need to increment index 
+                               ;that we use to access defined offsets in rom
    jmp @check_shake_type
-
 
    @increment_offset_index:
       inc current_offset_index
-
       ;in case any of the offsets indixes would be equal to 
-      ;9 we are reseting shake because we iterated over all the offsets
+      ;SHAKE_OFFSET_COUNT we are reseting shake because we iterated over all the offsets
       lda current_offset_index
-      cmp #SHAKE_OFFSET_COUNT
+      cmp #SHAKE_OFFSET_COUNT ;so if we iterated over all offsets we finished shake
       beq @no_shake
 
 
-      lda #SHAKE_FREQUENCY
+      lda #SHAKE_FREQUENCY ;if we didn't iterate over all offsets we reset shake 
+                           ;timer with shake_frequency and again wait till it reaches 0
       sta shake_offset_switch_timer
 
 
    @check_shake_type:
       lda shake_mode
       cmp #SHAKE_HORIZONTAL
-      beq @store_shake_horizontal
+      beq @store_shake_horizontal ; in case of horizontal shake we ignore y offsets
 
       cmp #SHAKE_GENERAL
-      beq @store_shake_general
+      beq @store_shake_general ; in case of general we use x and y offsets by indexing the with the same offset_index
 
 
    @store_shake_general:

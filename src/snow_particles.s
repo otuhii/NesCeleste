@@ -1,3 +1,5 @@
+;evert snow particles has different initial x defined in the rom data
+; which then in this routine transwer into zero page position addresses snow_particle_x and snow_particle_y
 initialize_snow:
     lda #0
     sta snow_frame
@@ -20,17 +22,20 @@ initialize_snow:
 
 
 
+;every snow particles has its type defined in rom too, 
+;so it is drawn and updated in a different way
 draw_snow:
-    ldx #0
+    ldx #0; stores index 0; SNOW_PARTCIELS_COUNT to the particle
     @loop:
         txa
         asl
         asl
-        tay
+        tay ;y stores byte offset in the oam
 
         lda snow_particle_y, x
         sec
-        sbc scroll + SCROLL_Y_COPY
+        sbc scroll + SCROLL_Y_COPY ; when viewport scrolls we would see that snow would stay on one place
+                                    ;subtracting viewport we counter that snow particles are moving with the viewport
         sta OAM_BUFFER_RAM + OAM_SNOW_PARTICLES_START + 0, y
 
         lda snow_particle_types, x
@@ -59,6 +64,8 @@ draw_snow:
     @done:
         rts
 
+
+
 update_snow:
     ldx #0
 
@@ -86,7 +93,7 @@ update_snow:
         lsr ;once every 8 frames 
 
         clc
-        adc snow_particle_phase, x
+        adc snow_particle_phase, x ; doing this so every particles moves kinda asynchronous
         and #%00001111; keep it inside 0;15, if bigger it wraps to 0
 
         tay
@@ -94,7 +101,6 @@ update_snow:
         clc
         adc snow_wave_y, y
         sta snow_particle_y, x
-
     @next:
         inx
         cpx #SNOW_PARTICLE_COUNT
@@ -104,6 +110,10 @@ update_snow:
         inc snow_frame
         rts
 
+
+
+
+;just as usual every hide routine, iterate over all sprites and change y pos to ff
 hide_snow:
     ldy #$0
     @loop:

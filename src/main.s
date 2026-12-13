@@ -48,6 +48,7 @@
 
 main_loop:
     jsr wait_for_frame ; uppdating everything once per frame
+    
     jsr change_level
     jsr famistudio_update
     jsr update_shake
@@ -88,9 +89,7 @@ main_loop:
         
         jsr is_on_same_scanline ; checks if player and the pause text are near or on the same scanline
 
-        jsr draw_pause_menu ; draws the text for the menu
-
-        jsr draw_player ; draws player
+        jsr draw_pause_menu
 
         lda pause_menu + PAUSE_MENU_IO ; loads current check value
         and #$01 ; checks if the pause button pressed
@@ -98,10 +97,14 @@ main_loop:
             jsr main_pause_menu ; if pressed go into pause menu
             jmp @skip ; skip the rest and restart the frame
         :
-
         
         jsr update_player
 
+        jsr draw_player ;drawing and updating player before update_physics 
+                        ;because physics can call player_dead and hides player oam
+                        ;if draw_player is after, we just overdraw that hide_player_oam function and player is visible
+                        ;on animation for player death which is not intended
+                        ;can be fixed with restructure but we are running out of time
         jsr update_physics
 
         lda player + PLAYER_FLAGS
@@ -120,7 +123,6 @@ main_loop:
 
 irq:
     rti ;nothing to do
-
 
 
 .include "nmi.s"
