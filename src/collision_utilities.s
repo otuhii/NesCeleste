@@ -1,4 +1,3 @@
-
 ; input - collision_world_x_low and collision_world_x_high
 ; output - register A - tile index (world 0; 63)
 world_x_to_tile_x:
@@ -76,7 +75,6 @@ get_collision_tile_type:
 
     php ; saving our carry value
     sta collision_byte_index; y * 16
-
 
     txa 
     and #%00011111 ;local tile x (0 31)

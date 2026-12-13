@@ -64,12 +64,11 @@ check_shard_collision:
 
 
         ;shard_sfx is not safe for y, introduced very interesting bug
+        ;in the future need to think about calling conventions more because it is really unsafe
         jsr shard_sfx
 
         pla
         tay
-
-
     @next:
         iny 
 

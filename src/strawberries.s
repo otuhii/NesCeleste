@@ -49,6 +49,9 @@ check_strawberry_collision:
         lda #1
         sta strawberry_collected, y
         
+        tya
+        pha ;preserving y because there is chance that strawberry sfx also not preserving y
+
         jsr strawberry_sfx
 
         jsr add_score
@@ -56,6 +59,9 @@ check_strawberry_collision:
 
         lda #1
         sta score_redraw_check
+
+        pla
+        tay
     @next:
         iny
 

@@ -3,7 +3,8 @@
 
 resolve_horizontal_env_collisions:
     lda #WALL_NONE
-    sta player_wall_contact
+    sta player_wall_contact 
+    ;we are resetting the wall contact so later we can recalculate current frame's wall contact correctly
 
     ; if zero not execute
     lda player + PLAYER_VELOCITY_X
@@ -17,6 +18,10 @@ resolve_horizontal_env_collisions:
     clc
     adc player + PLAYER_AABB_MIN_Y
 
+
+    ;TODO validate the world coordinates before converting it to the tile indices 
+    ;there is problem for x coordinate and for y coordinate x can wrap to index 0 
+    ;and also in case of y>= 240 we will get out of bounds access for collision tables
     jsr world_y_to_tile_y
 
     sta collision_start_tile_y
@@ -32,7 +37,7 @@ resolve_horizontal_env_collisions:
     sta collision_end_tile_y
 
 
-    ;checkign whether moving left or right
+    ;checking whether moving left or right
     lda player + PLAYER_VELOCITY_X
     bmi @leftmove
 
@@ -421,7 +426,7 @@ check_spike_contact:
         adc player + PLAYER_AABB_MIN_Y
 
         cmp collision_spike_boundary
-        bcc @hit
+        bcc @hit 
         jmp @miss
 
     @left:
