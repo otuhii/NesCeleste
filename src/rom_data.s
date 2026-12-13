@@ -86,7 +86,6 @@ crouch_frame_duration:
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;;;       HAIR            ;;;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
 idle_hair_frames:
     .byte TILE_HAIR_IDLE_TL, TILE_HAIR_IDLE_TR
     .byte TILE_HAIR_IDLE_BL, TILE_HAIR_IDLE_BR
@@ -117,6 +116,14 @@ crouch_hair_offsets:
     .byte 1, 0
     .byte 0, 0
 
+
+
+;defining some default 0 0 so states that should not have any 
+;offset does not use some garbage ones from previous states
+;need to be careful not to assign this to any state that has 
+;animation because it needs to be able to only access one frame
+default_hair_offsets:
+    .byte 0, 0
 
 snow_particle_initial_x:
     .byte 12, 55, 90, 134, 178
@@ -191,6 +198,30 @@ endScreen_nametable_info:
 
 
 
+;;;;;;;;;;;;;;;;;;;;
+;;;  DEATH ORBS  ;;;
+;;;;;;;;;;;;;;;;;;;;
+
+death_orb_velocity_x:
+    .byte 0, 1, 2, 1, 0, $FF, $FE, $FF ;velocity for each orb to be able to reach the orbit 
+
+death_orb_velocity_y:
+    .byte $FE, $FF, 0, 1, 2, 1, 0, $FF ;velocity for each orb to be able to reach the orbit
+
+;positions that are used in order to set them to create notion of circling
+death_orb_circle_pos_x:
+    .byte $00,$03,$06,$09,$0B,$0D,$0F,$10
+    .byte $10,$10,$0F,$0D,$0B,$09,$06,$03
+    .byte $00,$FD,$FA,$F7,$F5,$F3,$F1,$F0
+    .byte $F0,$F0,$F1,$F3,$F5,$F7,$FA,$FD
+
+death_orb_circle_pos_y:
+    .byte $F0,$F0,$F1,$F3,$F5,$F7,$FA,$FD
+    .byte $00,$03,$06,$09,$0B,$0D,$0F,$10
+    .byte $10,$10,$0F,$0D,$0B,$09,$06,$03
+    .byte $00,$FD,$FA,$F7,$F5,$F3,$F1,$F0
+
+
 
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -198,7 +229,7 @@ endScreen_nametable_info:
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 .include "macros.s"
 
-;expands to .byte $highX, $lowX, $Y, $level_info
+;expands to .byte $lowX, $highX, $Y, $level_info
 strawberry_data:
     STRAWBERRY $01A5, $50, 0
     STRAWBERRY $0156, $28, 1

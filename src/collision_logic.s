@@ -1,11 +1,6 @@
 .include "collision_utilities.s"
 .include "aabb_collisions.s"
 
-
-
-
-
-
 resolve_horizontal_env_collisions:
     lda #WALL_NONE
     sta player_wall_contact

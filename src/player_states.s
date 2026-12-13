@@ -1,5 +1,4 @@
 update_player_state:
-    ;simple either staying or walking, no jump crouch and other physics shit
     lda player + PLAYER_CURRENT_STATE
     sta player + PLAYER_PREVIOUS_STATE
 
@@ -29,6 +28,7 @@ update_player_state:
         jmp @store
     @running:
         lda #STATE_RUNNING
+
     @store:
         sta player + PLAYER_CURRENT_STATE
         rts
@@ -47,6 +47,7 @@ update_player_state_info:
     sta player + PLAYER_ANIM_TIMER
     sta player + PLAYER_ANIM_DURATION
     sta player + PLAYER_MAX_FRAME_COUNT
+
 
     lda player + PLAYER_CURRENT_STATE
 

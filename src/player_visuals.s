@@ -1,4 +1,8 @@
 select_player_animation:
+    ;storing address for player animation into zero page
+    ;so later we can access those with post-indexed indirect (Zero-Page),
+    ;y where y is the offset to the current frame * 4 so we can sample data from rom easily and create animations
+    ;we have to load in this sequence low and then high byte because this type of indixing expects that
     lda player + PLAYER_CURRENT_STATE
 
     cmp #STATE_RUNNING
@@ -42,12 +46,28 @@ select_player_animation:
         sta selected_animation
         lda #>dash_frames
         sta selected_animation+1
+
+        ;defining some default 0 0 so states that should not have any 
+        ;offset does not use some garbage ones from previous states
+        lda #<default_hair_offsets
+        sta selected_hair_offsets
+        lda #>default_hair_offsets
+        sta selected_hair_offsets+1
+
         rts
     @jumping:
         lda #<jump_frames
         sta selected_animation
         lda #>jump_frames   
         sta selected_animation+1
+
+        ;defining some default 0 0 so states that should not have any 
+        ;offset does not use some garbage ones from previous states
+        lda #<default_hair_offsets
+        sta selected_hair_offsets
+        lda #>default_hair_offsets
+        sta selected_hair_offsets+1
+
         rts
     @crouching:
         lda #<crouch_frames
@@ -65,6 +85,14 @@ select_player_animation:
         sta selected_animation
         lda #>fall_frames
         sta selected_animation+1
+
+        ;defining some default 0 0 so states that should not have any 
+        ;offset does not use some garbage ones from previous states
+        lda #<default_hair_offsets
+        sta selected_hair_offsets
+        lda #>default_hair_offsets
+        sta selected_hair_offsets+1
+        
         rts
 
 
@@ -105,8 +133,8 @@ select_player_hair_animation:
 
 
 advance_player_animation:
-    ;;only for idle and running state animations are supported now
     lda player + PLAYER_CURRENT_STATE
+
     cmp #STATE_IDLE
     beq @advance_frame
     cmp #STATE_RUNNING
@@ -124,7 +152,7 @@ advance_player_animation:
 
         lda player + PLAYER_ANIM_TIMER
         cmp player + PLAYER_ANIM_DURATION
-        bcc @done ; register ≥ operand	z - x	c - 1	
+        bcc @done ; carry clear only when timer < duration and carry set when timer >= duration
 
         lda #$00
         sta player + PLAYER_ANIM_TIMER
@@ -133,7 +161,7 @@ advance_player_animation:
         lda player + PLAYER_FRAME
         cmp player + PLAYER_MAX_FRAME_COUNT
         bcc @done
-        ;;if our frame is the last one we are resetting it to 0
+        ;if our frame is the last one we are resetting it to 0
         lda #$00
         sta player + PLAYER_FRAME
 
@@ -160,15 +188,16 @@ update_player_facing:
         rts 
 
 
-
+;just sync the actual player position from player address zero page into oam
 update_player_oam_positions:
     ;left column
     sec
     lda player + PLAYER_LOW_X
     sbc scroll + SCROLL_X_COPY
     sta OAM_BUFFER_RAM + OAM_PLAYER_POS + 3
-    sta OAM_BUFFER_RAM + OAM_PLAYER_POS + 11
-
+    sta OAM_BUFFER_RAM + OAM_PLAYER_POS + 11 ;next tile that has the same x has to be 2 tiles away
+                                            ;tl tr bl br, tl x == bl x thus it is 3 + 8 = 11 offset 
+                                            ;and so on so on
     ;right column
     clc
     adc #$8
@@ -191,16 +220,16 @@ update_player_oam_positions:
 
 
 update_player_oam_attributes:
-    ; for now only changing horizontal flipping so just hardcoding the flipping if facing is left
     lda player + PLAYER_FLAGS
     and #%00000001
     beq @right
 
     @left:
-        lda #%01000000
+        lda #%01000000 ; player body evert time uses the palette 00 and 
+                        ;then we just update flipping based on the facign direction
         jmp @store
     @right:
-        lda #$0
+        lda #%00000000
 
     @store:
         ;body attributes
@@ -209,11 +238,12 @@ update_player_oam_attributes:
         sta OAM_BUFFER_RAM+OAM_PLAYER_POS+14
         sta OAM_BUFFER_RAM+OAM_PLAYER_POS+10
 
-        pha
+        pha ;storing because we need to apply the same flipping for hair as for body
+            ;would not really i think if palette is not zero because we wouldn't able to simply ora the body attribute
 
         lda physics_flags ; i can probably move it out to set up some global variable 
                                 ;with this index for the pallete but not for now
-        and #%00000010
+        and #%00000010 ;just checking if dash is ready or not
         beq @blue
 
         @normal:
@@ -355,7 +385,7 @@ update_player_hair_oam_positions:
     
     ;hair x with inverse offset if facing left
     lda (selected_hair_offsets), y
-    tax
+    tax ;preserving sampled value in x register to use a register to check flags
 
     lda player + PLAYER_FLAGS
     and #%00000001
@@ -364,14 +394,16 @@ update_player_hair_oam_positions:
 
     ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
     ;inverse x offset via two's complement
-    txa
+    txa ;restoring the offset value
+
     eor #$FF ;inversing all the bits
     clc
     adc #1 ;adding one
+
     jmp @apply
 
     @right:
-        txa
+        txa ;restoring the offset value
 
     @apply:
         clc

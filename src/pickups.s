@@ -4,7 +4,7 @@
 
 initialize_pickups:
     jsr initialize_strawberries
-    jsr intiialize_shards
+    jsr initialize_shards
     rts
 
 check_player_pickup_collisions:
