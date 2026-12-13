@@ -136,7 +136,8 @@ draw_pause_menu:
     sta text_y ; stores whichever predetermined y pos was loaded into a before jsr set_text_y_pos 
     lda same_scanline ; loads latch to check if player and text on the same scanline
     beq @skip_scanline ; if Z = 1 then not on same scanline
-        lda flicker ; load flicker latch, its just a basic latch where when its #1, the text flickers, and when #0 player flickers
+        lda flicker ; load flicker latch, its just a basic latch where when its #1, the text flickers, and when #0 madeline flickers
+        and #1
         beq @skip_scanline ; if Z = 1 or flicker = #0 then it skips the hide, because the player is hidden, else it hides the text
             jmp @hide ; goes to hide
     @skip_scanline:
@@ -152,7 +153,7 @@ draw_pause_menu:
 reset_loop_from_pause:
     lda pause_menu + PAUSE_MENU_IO 
     bne @skip
-        lda pause_menu + RETURN_TO_TITLE_IO ; return to tile is a flag that when 1 and in the main loop resets the game to title
+        lda pause_menu + RETURN_TO_TITLE_IO ;checks if return to title selected
         beq:+ ; if selected
             lda #0
             sta $4015 ; load 2 to apu register to cut the sound, otherwise high pitch when reset
