@@ -22,6 +22,7 @@ pause_menu_update:
         rts 
 
 main_pause_menu:
+    jsr draw_player ; draw the player while in pause menu(so that if needed the player can flicker)
     lda current_frame_controller ; gets current controller input data
     tax ; loads copy of a to x
     and #%00001100 ; checks if the controller is either pressing up or down, else goes to end
@@ -37,7 +38,7 @@ main_pause_menu:
     @is_released: ; checks if the up or down buttons are released
     txa ; loads copy of x to a
     and #%00001100
-    bne @end ; if yes, latch = 0, if no, skip to end
+    bne @end ; if yes, flag = 0, if no, skip to end
         lda #0
         sta pause_menu + ALREADY_PRESSED ; load 0 into already pressed
     @end:

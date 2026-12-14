@@ -9,15 +9,15 @@ update_scroll: ; very cool new version of scroller
         sta scroll + SCROLL_X_COPY ; store the new camera position
         jmp @end
     : ; if the high byte is not 0, then the player is in nametable 2
-        lda player + PLAYER_LOW_X ; load the players location within nametable 2
-        cmp #SCROLL_THRESHOLD ; compare with threshold(128)
-        bcs @at_complete_right ; if carry set, then that means that the player is at most 128, pixels away from right side, 128*2 gives 256. Which means the camera must stop moving so that it does not get out of bounds
-        clc 
-        adc #255 ; add 255 to distance because this is the 2 nametable, so everything is 255 pixels offseted to the right
-        sec 
-        sbc #SCROLL_THRESHOLD ; player_x + 255 - threshold = camera_x
-        sta scroll + SCROLL_X_COPY ; store the camera position
-        jmp @end
+    lda player + PLAYER_LOW_X ; load the players location within nametable 2
+    cmp #SCROLL_THRESHOLD ; compare with threshold(128)
+    bcs @at_complete_right ; if carry set, then that means that the player is at most 128, pixels away from right side, 128*2 gives 256. Which means the camera must stop moving so that it does not get out of bounds
+    clc 
+    adc #255 ; add 255 to distance because this is the 2 nametable, so everything is 255 pixels offseted to the right
+    sec 
+    sbc #SCROLL_THRESHOLD ; player_x + 255 - threshold = camera_x
+    sta scroll + SCROLL_X_COPY ; store the camera position
+    jmp @end
 
 
     @at_complete_left:

@@ -21,7 +21,6 @@ PLAYER_AABB_MIN_X       = 12
 PLAYER_AABB_MIN_Y       = 13
 PLAYER_AABB_MAX_X       = 14
 PLAYER_AABB_MAX_Y       = 15
-PLAYER_LOW_X_LAST_FRAME = 16
 ;0      0       0       0       0       0       0       0
 ;                                     dead   grounded   facing dir: 
 ;                                     flag     flag        1 - facing left 

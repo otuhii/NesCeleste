@@ -21,7 +21,7 @@ physics_flags:; first bit for non idle dash , second bit for dash availability
 new_frame_starts:
     .res 1
 player: 
-    .res 17
+    .res 16
 
 score:
     .res 3
